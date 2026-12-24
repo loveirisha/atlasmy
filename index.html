@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#070c0a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -13,10 +14,12 @@
 <meta property="og:title" content="3D Атлас анатомии">
 <meta property="og:description" content="3D-атлас анатомии на русском и латыни: тренажёр, медицинские темы и тесты.">
 <meta property="og:image" content="https://loveirisha.github.io/atlasmy/preview.png">
+
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="modulepreload" href="app.js">
+
 <style>
 :root{
   --bg:#070c0a;--panel:rgba(14,22,19,.97);--panel2:#101915;--border:#283d35;
@@ -261,7 +264,7 @@ body.quiz .bottom-controls>:not(#btnQuiz){display:none}
 .marks-empty{font-size:11px;color:var(--muted)}
 .marks{flex-shrink:0}
 body.light{--bg:#f4f8f6;--panel:rgba(255,255,255,.98);--panel2:#fff;--border:#c5d6ce;--accent:#0f7a59;--accent2:#0a6349;--text:#14231d;--muted:#52685e;
-  background:#eaf1ee;color-scheme:light}
+  background:#eaf1ee;color-scheme:only light}
 body.light .left-panel,body.light .right-panel{background:#f4f8f6}
 body.light .viewport{background:radial-gradient(circle at 50% 45%,#fff 0%,#dde8e3 65%,#cbd9d3 100%)}
 body.light :is(.atlas-btn,.atlas-menu,.search-box input,.skin-status-pill,.zoom-btn,.ctrl-btn,.callout-3d,.tooltip-hover,.floating-panel-btn){background:#fff;color:var(--text)}
@@ -399,6 +402,41 @@ button:active{transform:scale(.96)}button:focus-visible{outline:2px solid var(--
  #jawLegend{font-size:9px!important;line-height:1.35!important;gap:0 7px}
 }
 </style>
+<style>
+/* цвета тем: запрет принудительного затемнения браузером */
+html{color-scheme:only dark}
+html:has(body.light){color-scheme:only light}
+html body.light #phys svg,html body.light #phys .ph-wrap.big{background:#f7faf9}
+html body.light #phys svg text{stroke:#f7faf9;stroke-width:2.5px}
+</style>
+<script>
+/* Надписи и панели схем подстраиваются под тему */
+addEventListener('DOMContentLoaded',()=>{
+  const rgb=c=>{const m=/^rgba?\((\d+), (\d+), (\d+)/.exec(c);return m&&[+m[1],+m[2],+m[3]]};
+  const lum=([r,g,b])=>(.2126*r+.7152*g+.0722*b)/255;
+    const opt={subtree:true,childList:true,attributes:true,characterData:true};
+  const mo=new MutationObserver(()=>run());  // до отрисовки кадра, чтобы не мигало
+  function run(){
+    mo.disconnect();
+    const light=document.body.classList.contains('light');
+    document.documentElement.style.colorScheme=light?'only light':'only dark';
+    document.querySelectorAll('#phys svg text,#phys svg tspan,#phys svg rect').forEach(el=>{
+      if(el._set!==undefined&&el.style.fill===el._set)el.style.fill=el._orig;
+      el._set=undefined;
+      const c=rgb(getComputedStyle(el).fill);if(!c)return;
+      const l=lum(c);let n;
+      if(el.tagName==='rect'){
+        if(light&&l<.22&&parseFloat(el.getAttribute('width'))>40)n='rgb('+c.map(v=>Math.round(v*.14+255*.86)).join(',')+')';
+      }else if(light){
+        if(l>.38){const k=.34/l;n='rgb('+c.map(v=>Math.round(v*k)).join(',')+')'}
+      }else if(l>.8)n='#c3d1ca';
+      if(n){el._orig=el.style.fill;el.style.fill=n;el._set=el.style.fill}
+    });
+    mo.observe(document.body,opt);
+  }
+  run();
+});
+</script>
 </head>
 <body>
 <div id="loader">Загрузка 3D-атласа…</div>
@@ -534,7 +572,7 @@ button:active{transform:scale(.96)}button:focus-visible{outline:2px solid var(--
       <button class="ctrl-btn" id="btnResetSelection">Сброс</button>
       <button class="ctrl-btn" id="btnShowAllLayers">Показать всё</button>
       <button class="ctrl-btn" id="btnIsolateSelected">Изолировать</button>
-      <button class="ctrl-btn" id="btnLabels">Подписи</button>
+      <button class="ctrl-btn" id="btnLabels" aria-pressed="false">Включить подписи</button>
       <button class="ctrl-btn" id="btnQuiz">Тренажёр</button>
     </div>
   </main>
@@ -609,6 +647,223 @@ button:active{transform:scale(.96)}button:focus-visible{outline:2px solid var(--
 </div>
 <script>window.ATLAS_SITE=true;</script>
 <script type="module" src="app.js"></script>
-<script defer src="physio.js"></script>
+<script src="physio.js"></script>
+<script>(()=>{const b=document.getElementById('btnLabels');const sync=()=>{const on=b.classList.contains('active'),t=on?'Выключить подписи':'Включить подписи';if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',on)};new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});sync()})();</script>
+<style>
+.p3box>canvas:first-child{border-radius:14px 14px 0 0!important}
+.p3box .ctrl-btn{min-height:34px;padding:5px 11px;font-size:12px;border-radius:999px}
+.p3cap{border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;background:var(--panel);color:var(--text);padding:10px 12px 12px}
+.p3seg{display:flex;gap:4px;margin-bottom:10px}
+.p3seg button{flex:1;height:16px;border:0;padding:6px 0;background:var(--border);background-clip:content-box;cursor:pointer}
+.p3seg button.on{background-color:var(--accent)}
+.p3row{display:flex;align-items:center;gap:8px}
+.p3row div{flex:1;min-width:0;line-height:1.3}
+.p3row b{display:block;font-size:15px}.p3row small{opacity:.6}
+.p3ic{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer}
+.p3ic.main{background:var(--accent);border-color:var(--accent);color:#06130f}
+.p3ic svg{width:16px;height:16px;fill:currentColor}
+.p3cap p{margin:8px 0 0;font-size:13.5px;line-height:1.55;min-height:4.6em}
+.p3go,.xtra button{border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:12.5px;padding:8px 13px;cursor:pointer}
+.p3go{margin-top:8px;border-color:var(--accent)}
+#phys .p3box~* .ph-text,#phys .ph-text{display:none}
+.xtra{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.xtra.lat{margin:8px 0 0}.xtra:empty{display:none}.say-hint{font-size:12.5px;line-height:1.5;opacity:.75;margin-top:6px}
+.xtra .go{border-color:var(--accent);font-weight:600}
+.xtra button:active,.p3ic:active,.p3go:active{transform:scale(.96)}
+</style>
+<script>addEventListener('load',()=>{
+const $=q=>document.querySelector(q),mk=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;p&&p.append(e);return e};
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,PREV='M6 5h2v14H6zM20 5v14L9 12z',NEXT='M16 5h2v14h-2zM4 5l11 7-11 7z',PLAY='M7 4l13 8-13 8z',PAUSE='M6 5h4v14H6zM14 5h4v14h-4z';
+const VIEW={heart:'heart',cond:'heart',ecg:'heart',block:'heart',mi:'heart',gas:'lungs',asthma:'lungs',kidney:'kidney',raas:'kidney',dig:'digest',cycle:'female',stroke:'brain',nerve:'brain',eye:'eye',ear:'ear'};
+const opt=id=>VIEW[id]&&$(`.atlas-option[data-detail="${VIEW[id]}"]`);
+/* пояснение в 3D-окне */
+let cap,ui,shown='';
+const playIcon=()=>{if(!ui||!window.physCtl)return;const on=window.physCtl.playing();if(ui.on!==on){ui.on=on;ui.play.innerHTML=icon(on?PAUSE:PLAY);ui.play.setAttribute('aria-label',on?'Пауза':'Пуск')}};
+const build=box=>{box.classList.add('p3box');cap=mk('div','p3cap',box);const seg=mk('div','p3seg',cap),row=mk('div','p3row',cap);
+ const btn=(d,act,label,c='')=>{const b=mk('button','p3ic '+c,row);b.innerHTML=icon(d);b.setAttribute('aria-label',label);b.onclick=()=>{window.physCtl[act]();playIcon()};return b};
+ btn(PREV,'prev','Предыдущий этап');const mid=mk('div','',row),title=mk('b','',mid),num=mk('small','',mid);const play=btn(PAUSE,'toggle','Пауза','main');btn(NEXT,'next','Следующий этап');
+ ui={seg,title,num,play,text:mk('p','',cap),go:mk('button','p3go',cap,'Открыть орган в атласе')}};
+const draw=window.P3;
+window.P3=(cur,t)=>{draw&&draw(cur,t);const box=$('#phys .ph-wrap')?.previousElementSibling;if(!box||!box.querySelector('canvas'))return;if(!cap)build(box);
+ let i=0;cur.phases.forEach((p,j)=>{if(t>=p[0])i=j});playIcon();const key=cur.id+i;if(key===shown)return;shown=key;
+ ui.title.textContent=cur.phases[i][1];ui.num.textContent=`Этап ${i+1} из ${cur.phases.length}`;ui.text.textContent=cur.phases[i][2];
+ ui.seg.replaceChildren(...cur.phases.map((p,j)=>{const b=mk('button',j===i?'on':'');b.setAttribute('aria-label',p[1]);b.onclick=()=>{window.physCtl.seek(Math.min(.999,p[0]+.002));playIcon()};return b}));
+ const o=opt(cur.id);ui.go.hidden=!o;ui.go.onclick=()=>{$('#phys .ph-head button').click();o.click()}};
+/* карточка структуры: озвучка и переход к физиологии */
+const ru=$('#infoRu'),la=$('#infoLa'),rev=$('#btnReveal');if(!ru||!la)return;const latRow=mk('div','xtra lat'),row=mk('div','xtra'),hint=mk('div','say-hint');hint.setAttribute('role','status');la.after(latRow,hint,row);
+const synth=window.speechSynthesis;synth&&synth.getVoices();
+const say=(text,lang)=>{hint.textContent='';if(!synth||!synth.getVoices().length){hint.textContent='В этом браузере нет голоса для озвучки. Откройте файл в Chrome.';if(!synth)return}synth.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[()]/g,' '));u.lang=lang;u.rate=.85;const v=synth.getVoices().find(v=>v.lang.startsWith(lang.slice(0,2)));if(v)u.voice=v;synth.speak(u)};
+const LINK=[[/щитовид|гипофиз|гипоталам/,['thy']],[/надпочечн/,['raas']],[/поджелудоч/,['gluc','dig']],[/мозгов\S* артери|артери\S* мозга/,['stroke']],[/сердц|предсерд|миокард|митральн|трикуспид|сосочков\S* мышц|желудочек(?!.*мозг)/,['heart','cond']],[/венечн|коронарн/,['mi']],[/лёгк|легк|бронх|диафрагм|трахе|альвеол|межрёберн/,['gas','asthma']],[/почк|почечн|мочеточник/,['kidney','raas']],[/желуд|кишк|печен|пищевод|жёлчн|желчн/,['dig']],[/сетчатк|хрусталик|роговиц|зрительн|глаз/,['eye']],[/улитк|молоточ|наковальн|стрем[яе]|барабанн|слухов|ушн/,['ear']],[/матк|маточн|яичник/,['cycle']],[/четырёхглав|надколенник|спинной мозг/,['reflex']],[/мозг|нерв/,['nerve','syn']],[/кож/,['temp']],[/селез|лимф|тимус|миндали/,['imm']],[/мышц/,['muscle']],[/артери|вена|вены|аорт/,['circ']]];
+const update=()=>{row.textContent=latRow.textContent=hint.textContent='';const name=ru.textContent.trim();if(!name||name.startsWith('Нажмите')||(rev&&getComputedStyle(rev).display!=='none'))return;
+ const l=la.textContent.trim();if(l)mk('button','',latRow,'🔊 Произнести по-латыни').onclick=()=>say(l,'it-IT');mk('button','',row,'🔊 По-русски').onclick=()=>say(name,'ru-RU');
+ const hit=LINK.find(([re])=>re.test(name.toLowerCase()));if(hit)for(const id of hit[1]){const t=window.physTitle?.(id);if(t)mk('button','go',row,'▶ Как работает: '+t).onclick=()=>window.openPhys(id)}};
+const mo=new MutationObserver(update);for(const e of[ru,la])mo.observe(e,{childList:true,characterData:true,subtree:true});if(rev)mo.observe(rev,{attributes:true});update();
+});</script>
+<style>
+body.light .hotkeys kbd{background:#fff!important;color:#14251e!important;border-color:#9db5aa!important}
+@media(max-width:600px){
+ header{height:auto!important;flex-wrap:wrap}
+ .view-controls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;overflow:visible!important}
+ .view-controls>*{min-width:0;min-height:38px;margin:0!important;white-space:nowrap}
+ .bottom-controls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));left:8px!important;right:8px!important;width:auto!important;gap:6px!important}
+ .bottom-controls>.ctrl-btn{min-height:42px;padding:6px 4px!important;font-size:12px}
+ .bottom-controls>#btnQuiz{grid-column:span 2;border-color:var(--accent);font-weight:700}
+ body.quiz .bottom-controls>#btnQuiz{grid-column:1/-1}
+ .med-group>div{flex-wrap:nowrap!important;overflow-x:auto}
+}
+.med-chips.grouped{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;overflow:visible!important;position:static!important;gap:10px}
+.med-group b{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.med-group>div{display:flex;flex-wrap:wrap;gap:6px}
+.med-group .ctrl-btn{flex-shrink:0}
+.t-topics,.t-q{display:flex;flex-wrap:wrap;gap:6px}.t-q h4{width:100%}
+#progressScreen{position:fixed;inset:0;z-index:500;background:var(--bg,#070c0a);color:var(--text);overflow:auto;padding:16px}
+.pr-box{max-width:640px;margin:0 auto}.pr-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pr-box h3{margin:20px 0 6px;color:var(--accent)}
+.pr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pr-stats div{border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;font-size:12px}
+.pr-stats b{display:block;font-size:24px}
+.pr-row{display:grid;grid-template-columns:1fr auto;gap:4px;margin:10px 0;font-size:13.5px}
+.pr-row progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--accent)}
+</style>
+<script>
+addEventListener('load',()=>{
+ const box=document.getElementById('medChips');
+ const GROUPS=[['Манипуляции',['Инъекции','Пульс и давление','Выслушивание','Электроды ЭКГ','Термометрия','Расчёт доз и разведение']],
+  ['Неотложная помощь',['Реанимация (СЛР)','Неотложные состояния','Помощь детям']],
+  ['Уход',['Асептика и безопасность','Пролежни и уход','Зубы и полость рта']],
+  ['Теория',['Круги кровообращения','Дыхание','Пищеварение','Нормы показателей']],
+  ['Проверка себя',['✔ Тест','📍 Точки на 3D','📊 Прогресс']],
+  ['Все темы',['Показать всё','Убрать всё']]];
+ const mo=new MutationObserver(group);
+ function group(){
+  mo.disconnect();
+  const btns=[...box.querySelectorAll('button')];
+  if(btns.length){
+   if(!btns.some(b=>b.textContent==='📊 Прогресс')){const p=document.createElement('button');p.className='ctrl-btn';p.textContent='📊 Прогресс';p.onclick=()=>document.getElementById('btnProgress').click();btns.push(p)}
+   const rows=GROUPS.map(([name,list])=>[name,list.map(n=>btns.find(b=>b.textContent===n)).filter(Boolean)]);
+   const rest=btns.filter(b=>!rows.some(r=>r[1].includes(b)));if(rest.length)rows.push(['Другое',rest]);
+   box.replaceChildren(...rows.filter(r=>r[1].length).map(([name,list])=>{const g=document.createElement('div'),h=document.createElement('b'),r=document.createElement('div');g.className='med-group';h.textContent=name;r.append(...list);g.append(h,r);return g}));
+   box.classList.add('grouped');
+  }
+  mo.observe(box,{childList:true});
+ }
+ group();
+});
+</script>
+<style>
+.zoom-controls{display:none!important}
+.row2{display:flex;gap:6px;margin-left:auto}
+.row2 .atlas-btn,.row2 .phys-open{height:36px;border-radius:12px;white-space:nowrap}
+.row2 .phys-open{background:transparent;border:1px solid var(--accent);color:var(--accent2);font-weight:700;font-size:12px;padding:0 10px;cursor:pointer}
+.row2 .atlas-menu{left:auto;right:0}
+#viewport>.view-controls{position:absolute;top:12px;right:8px;z-index:15;display:flex!important;flex-direction:column;gap:2px;width:72px!important;margin:0!important;padding:4px!important;background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:visible!important}
+#viewport>.view-controls>.view-btn{flex:none;width:100%;min-height:38px;padding:0!important;font-size:11.5px;border-radius:10px}
+body.whole-body #btnLabels{display:none!important}
+@media(max-width:600px){
+ body:not(.quiz) .bottom-controls>#btnQuiz{grid-column:auto}
+ body.whole-body:not(.quiz) .bottom-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:960px){#viewport>.view-controls{top:100px;right:6px}}
+@media(max-width:600px){
+ .row2{order:5;width:100%;margin:0}
+ .row2 .atlas-switcher,.row2 .phys-open{flex:1 1 0;min-width:0}
+ .row2 .atlas-switcher>.atlas-btn{width:100%}
+ .row2 .atlas-menu{left:0;right:auto}
+}
+</style>
+<script>addEventListener('load',()=>{
+ const $=s=>document.querySelector(s),header=$('header'),views=$('.view-controls');
+ const sw=$('.atlas-switcher'),phys=$('.phys-open'),menuBtn=$('#atlasMenuBtn'),labels=$('#btnLabels');
+ const row=document.createElement('div');row.className='row2';
+ row.append(sw);if(phys)row.append(phys);header.append(row);
+ $('#viewport').append(views);
+ const sync=()=>{
+  const whole=menuBtn.textContent.startsWith('Всё тело')&&!document.body.classList.contains('detail-mode');
+  document.body.classList.toggle('whole-body',whole);
+  if(whole&&labels.classList.contains('active'))labels.click();
+ };
+ new MutationObserver(sync).observe(menuBtn,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(sync).observe(labels,{attributes:true,attributeFilter:['class']});
+ sync();
+});</script>
+<style>
+@media(hover:none),(pointer:coarse){
+ *{-webkit-tap-highlight-color:transparent}
+ button:focus,button:active,summary:focus{outline:none!important}
+}
+</style>
+<script>addEventListener('load',()=>{
+ if(!matchMedia('(hover: none), (pointer: coarse)').matches)return;
+ const walk=list=>{for(const r of list){
+  if(r.selectorText&&!r.selectorText.includes('input'))r.selectorText=r.selectorText.replace(/:(hover|active|focus-visible|focus-within|focus)(?![\w-])/g,':not(*)');
+  if(r.cssRules)walk(r.cssRules);
+ }};
+ for(const sh of document.styleSheets){try{walk(sh.cssRules)}catch(e){}}
+});</script>
+<style>
+.bottom-controls>.ctrl-btn{white-space:normal;line-height:1.15}
+.bottom-controls>.ctrl-btn.lit,.bottom-controls>.ctrl-btn.active{border-color:var(--accent)!important;color:var(--text);font-weight:700}
+</style>
+<script>addEventListener('load',()=>{
+ const r=document.getElementById('btnResetSelection');
+ r.addEventListener('click',e=>{if(e.isTrusted){r.classList.add('lit');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('lit'),1000)}});
+});</script>
+<style>
+.bottom-controls>#btnQuiz{border-color:var(--border)!important;color:var(--muted);font-weight:400}
+.bottom-controls>#btnQuiz.active,body.dq .bottom-controls>#btnQuiz{border-color:var(--accent)!important;color:var(--text);font-weight:700}
+body.light .bottom-controls>#btnQuiz.active,body.light.dq .bottom-controls>#btnQuiz{color:#fff;background:var(--accent)}
+</style>
+<style>
+header .row2 :is(#btnMed,.phys-open,#atlasMenuBtn){height:36px;padding:0 4px;font-size:12px;font-weight:700;white-space:nowrap;border-radius:12px;border:1px solid var(--accent);background:var(--panel2);color:var(--accent2)}
+.row2>#btnMed{order:1}.row2>.phys-open{order:2}.row2>.atlas-switcher{order:3}
+.row2 #btnMed::before{content:none}
+.row2 .atlas-menu{left:auto!important;right:0!important}
+@media(max-width:600px){.row2>#btnMed,.row2>.phys-open,.row2>.atlas-switcher{flex:1 1 0;min-width:0;width:auto}}
+</style>
+<script>addEventListener('load',()=>document.querySelector('.row2').prepend(document.getElementById('btnMed')));</script>
+<style>
+@media(max-width:600px){
+ .row2>.atlas-switcher{flex:1.5 1 0}
+ header .row2 #atlasMenuBtn{width:100%;min-width:0;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.15;font-size:11.5px;padding:0 6px;text-align:center}
+}
+</style>
+<style>
+#viewToggle{display:inline-flex;align-items:center;justify-content:center;top:12px;z-index:22;white-space:nowrap}
+#viewport>.view-controls{top:46px;z-index:22;width:66px!important;padding:2px!important;gap:0;border-radius:10px}
+#viewport>.view-controls:not(.open){display:none!important}
+#viewport>.view-controls>.view-btn{min-height:32px;font-size:11px;border-radius:8px}
+@media(max-width:960px){#viewToggle{top:50px!important}#viewport>.view-controls{top:90px;right:12px}#jawBox{right:70px!important}}
+</style>
+<script>addEventListener('load',()=>{
+ const panel=document.querySelector('#viewport>.view-controls'),t=document.createElement('button');
+ t.id='viewToggle';t.className='floating-panel-btn right-btn visible';
+ const info=document.getElementById('openRightBtn'),fit=()=>{if(info.offsetWidth){t.style.width=info.offsetWidth+'px';t.style.height=info.offsetHeight+'px'}};
+ new ResizeObserver(fit).observe(info);
+ const set=open=>{panel.classList.toggle('open',open);t.textContent=open?'Вид ▴':'Вид ▾';t.setAttribute('aria-expanded',open)};
+ t.onclick=()=>set(!panel.classList.contains('open'));
+ panel.addEventListener('click',()=>set(false));
+ document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&e.target!==t)set(false)},true);
+ panel.parentElement.append(t);set(false);
+});</script>
+<style>
+@media(max-width:600px){
+ body #mouthBox{bottom:112px!important;gap:5px}
+ body #mouthBox button{min-width:70px;min-height:32px;padding:0 8px;font-size:12px}
+}
+body #jawBox{flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;left:12px!important;right:auto!important;top:92px!important;gap:4px!important;z-index:22}
+body #jawBox:not(.open){display:none!important}
+#jawToggle{top:50px!important;z-index:22;align-items:center}
+#phys .p3ic svg{width:16px;height:16px;max-height:none;background:none;border:0;border-radius:0}
+</style>
+<script>addEventListener('load',function init(){
+ const box=document.getElementById('jawBox');if(!box){setTimeout(init,500);return}
+ const t=document.createElement('button');t.id='jawToggle';
+ const set=open=>{box.classList.toggle('open',open);t.textContent=open?'Челюсти ▴':'Челюсти ▾';t.setAttribute('aria-expanded',open)};
+ const show=()=>{const on=box.style.display==='flex'&&!box.hidden;t.className='floating-panel-btn left-btn'+(on?' visible':'');t.style.display=on?'inline-flex':'none';if(!on)set(false)};
+ t.onclick=()=>set(!box.classList.contains('open'));
+ box.parentElement.append(t);set(false);show();
+ new MutationObserver(show).observe(box,{attributes:true,attributeFilter:['style','hidden']});
+});</script>
 </body>
 </html>
