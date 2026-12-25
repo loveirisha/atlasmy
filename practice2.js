@@ -67,6 +67,7 @@ const showBar=(name,text,actions)=>{closeBar();bar=el('div',document.body);bar.i
 const hidePoint=()=>{const m=document.getElementById('ptMark');if(m&&!m.hidden)m.click()};
 const endModel=()=>{closeBar();gridStop&&gridStop();gridStop=null;hidePoint()};
 const ready=()=>window.atlas&&window.atlasPoint;
+Object.assign(api,{showBar,endModel,modelStop:f=>{gridStop=f}});
 
 /* ---------- кровотечения ---------- */
 const A=[

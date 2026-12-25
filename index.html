@@ -665,6 +665,7 @@ addEventListener('DOMContentLoaded',()=>{
 <script src="physio.js"></script>
 <script src="practice.js"></script>
 <script src="practice2.js"></script>
+<script src="practice3.js"></script>
 <script>(()=>{const b=document.getElementById('btnLabels');const sync=()=>{const on=b.classList.contains('active'),t=on?'Выключить подписи':'Включить подписи';if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',on)};new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});sync()})();</script>
 <style>
 .p3box>canvas:first-child{border-radius:14px 14px 0 0!important}
@@ -882,5 +883,6 @@ body #jawBox:not(.open){display:none!important}
  box.parentElement.append(t);set(false);show();
  new MutationObserver(show).observe(box,{attributes:true,attributeFilter:['style','hidden']});
 });</script>
+<style>@media(min-width:601px) and (max-width:960px){body #jawToggle{top:100px!important}body #jawBox{top:142px!important}}</style>
 </body>
 </html>
