@@ -437,6 +437,21 @@ addEventListener('DOMContentLoaded',()=>{
   run();
 });
 </script>
+<style id="desktopWide">
+/* Только компьютер (широкое окно и мышь): разделы во всю ширину. Телефон и планшет не затрагиваются. */
+@media (min-width:961px) and (hover:hover) and (pointer:fine){
+ html #med{padding:0 32px 32px}
+ html #medBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:12px;align-items:start}
+ html #med #medBody section{min-width:0}
+ html #med #medBody svg{max-width:420px;max-height:46vh}
+ html #phys{padding:0 32px 30px}
+ html #phys>div:has(>.ph-wrap){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,max-content) 1fr;column-gap:20px;align-items:start}
+ html #phys>div:has(>.ph-wrap)>*{grid-column:2;min-width:0}
+ html #phys>div:has(>.ph-wrap)>.p3box{grid-column:1;grid-row:1/6;justify-self:center;width:100%;max-width:max(440px,calc((100vh - 420px) * 1.125))}
+ html #phys>div:has(>.ph-wrap):not(:has(>.p3box:not([hidden]):not([style*="display: none"])))>.ph-wrap{grid-column:1;grid-row:1/6}
+ html #phys .ph-wrap:not(.big) svg{max-height:calc(100vh - 340px)}
+}
+</style>
 </head>
 <body>
 <div id="loader">Загрузка 3D-атласа…</div>

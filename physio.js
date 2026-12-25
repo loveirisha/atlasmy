@@ -781,6 +781,7 @@ const layers=()=>{const L=[],add=(on,f)=>on&&L.push(f),click=id=>()=>document.ge
 add($('#hello'),()=>$('#hello button').click());
 add($('#phys .ph-wrap.big'),()=>$('#phys .ph-full').click());
 add(!root.hidden,()=>close.click());
+add($('#tools')&&!$('#tools').hidden,click('toolsClose'));
 add($('#med')&&!$('#med').hidden,click('medClose'));
 add(mobile()&&$('#leftPanel')&&!$('#leftPanel').classList.contains('collapsed'),click('collapseLeftBtn'));
 add(mobile()&&$('#rightPanel')&&!$('#rightPanel').classList.contains('collapsed'),click('collapseRightBtn'));
