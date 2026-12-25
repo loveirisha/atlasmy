@@ -165,10 +165,15 @@ api.page(G,'hyg','🪥 Гигиена','Метод Басса и расчёт и
  chips(top,['Метод Басса','Фёдорова–Володкиной','OHI-S'],0,i=>i?index(i-1):bass());bass()});
 
 /* ---------- 6. инструменты ---------- */
-let game=null;
-const toolQuiz=async()=>{if(!window.atlasTools)return;const mod=await window.atlasTools();api.close();mod.open('dent');
- const root=document.getElementById('tools'),all=mod._test.CAT.filter(t=>t.dep==='dent');let panel=root.querySelector('.trg');
- if(!panel){panel=el('div',root.querySelector('.tm'),'trg');root.querySelector('#toolsClose').addEventListener('click',()=>root.classList.remove('tr-game'))}
+/* инструменты открываются из «3D» и при закрытии возвращают туда же */
+const leave=()=>{if(document.body.classList.contains('quiz'))document.getElementById('qClose').click();api.endModel()};
+const openTools=async which=>{let mod;try{mod=await window.atlasTools()}catch(e){alert('Не удалось открыть инструменты. Проверьте интернет и обновите страницу.');throw e}
+ api.close();leave();mod.open(which);const root=document.getElementById('tools');root.classList.remove('tr-game');
+ if(!root.dataset.from3d){root.dataset.from3d=1;root.querySelector('#toolsClose').addEventListener('click',()=>{root.classList.remove('tr-game');api.show('home3d')})}
+ return[mod,root]};
+const toolQuiz=async()=>{if(!window.atlasTools)return;const [mod,root]=await openTools('dent');
+ const all=mod._test.CAT.filter(t=>t.dep==='dent');let panel=root.querySelector('.trg');
+ if(!panel)panel=el('div',root.querySelector('.tm'),'trg');
  root.classList.add('tr-game');root.querySelector('h2').textContent='Угадай инструмент';let ok=0,n=0,last=-1;
  const next=()=>{let i=rnd(all.length);if(i===last)i=(i+1)%all.length;last=i;mod._test.show(i);const t=all[i];panel.textContent='';
   el('p',panel,null,`Что это за инструмент? Верно: ${ok} из ${n}`);const list=el('div',panel,'o');let done=false;
@@ -185,8 +190,7 @@ const TRAY=[
 ['Наложение швов',['Иглодержатель','Игла шовная','Пинцет хирургический','Ножницы']],
 ['Пародонтологический осмотр',['Зеркало стоматологическое','Зонд пародонтологический','Пинцет стоматологический']]];
 const ITEMS=[...new Set(TRAY.flatMap(x=>x[1]))];
-api.page(G,'tools','🧰 Угадай инструмент и лотки','По 3D-модели; что положить на лоток',box=>{
- btn(box,'🔍 Угадай инструмент по 3D-модели',toolQuiz);el('h3',box,null,'Соберите лоток');
+api.page(G,'tools','🧰 Лотки','Что положить на лоток',box=>{
  const top=el('div',box),area=el('div',box);
  const tray=k=>{area.textContent='';const [name,need]=TRAY[k],opts=mix([...need,...mix(ITEMS.filter(x=>!need.includes(x))).slice(0,5)]),sel=new Set;
   el('p',area,null,`Отметьте всё, что нужно: ${name.toLowerCase()}.`).style.fontWeight='600';
@@ -248,7 +252,7 @@ const anShow=async(i,quizText)=>{if(!ready())return;api.close();api.endModel();a
  const tgt=[(pt.p[0]+c[0])/2,(pt.p[1]+c[1])/2,(pt.p[2]+c[2])/2];
  const vis=vp.clientHeight,free=Math.max(120,document.getElementById('trBar').getBoundingClientRect().top-vp.getBoundingClientRect().top);
  window.atlasLook(tgt,pt.dir,size*(palate?4.4:3.6)*Math.max(1,.62*vis/free),(vis-free)/2)};
-api.page(G,'anest','💉 Анестезия на 3D','8 методов: точки и зоны обезболивания',box=>{
+api.page('3D:Стоматология','anest','💉 Анестезия на 3D','8 методов: точки и зоны обезболивания',box=>{
  const top=el('div',box),area=el('div',box);
  const list=()=>{area.textContent='';el('p',area,null,'Нажмите метод: точка появится на модели (правая сторона).');AN.forEach((a,i)=>{const b=btn(area,a.n,()=>anShow(i));el('small',b,null,a.where)})};
  const test=()=>{area.textContent='';const Q=[['Удаление верхнего первого моляра: что обезболит щёчную сторону?',1],['Лечение верхних премоляров и клыка с одной стороны:',2],['Нужно обезболить слизистую нёба у верхних моляров:',3],['Нёбо позади верхних резцов:',4],['Удаление нижнего моляра:',5],['Нужно одним уколом выключить нижний альвеолярный, язычный и щёчный нервы:',6],['Операция на мягких тканях подбородка и губы у премоляров:',7],['Лечение одного верхнего резца у ребёнка:',0]];
@@ -311,8 +315,15 @@ const biteShow=async(i,view=i>0&&i<6?1:0)=>{if(!window.atlasDetail)return;api.cl
  const vis=vp.clientHeight,free=Math.max(120,bar.getBoundingClientRect().top-vp.getBoundingClientRect().top),asp=vp.clientWidth/vis,k=Math.tan(17*Math.PI/180);
  const wide=view?Z[1]-Z[0]:X[1]-X[0],dist=Math.max((Y[1]-Y[0])*vis/free/(2*k),wide/(2*k*asp))*1.15+(view?X[1]-X[0]:Z[1]-Z[0])/2;
  window.atlasLook(c,view?[1,0,0]:[0,0,1],dist,(vis-free)/2)};
-api.page(G,'bite','😬 Прикусы на 3D','9 видов на челюстях и схеме',box=>{
+api.page('3D:Стоматология','bite','😬 Прикусы на 3D','9 видов на челюстях и схеме',box=>{
  el('p',box,null,'Выберите прикус: зубы на модели встанут в это положение.');
  BITE.forEach((b,i)=>{const x=btn(box,`${b[0]} — ${b[1]}`,()=>biteShow(i));el('small',x,null,b[2])});
  note(box,'Смещения на модели условные и усилены для наглядности; исходная модель не является эталоном прикуса.')});
+
+/* ---------- остальное в разделе «3D» ---------- */
+api.action('3D:Стоматология','🔍 Угадай инструмент','Назовите инструмент по 3D-модели',toolQuiz);
+api.action('3D:Инструменты','🦷 Стоматологические приборы','Щипцы, элеваторы, распаторы, ложки и другое',()=>openTools('dent'));
+api.action('3D:Инструменты','✂ Хирургия','Скальпели, зажимы, пинцеты, расширители, швы',()=>openTools('surg'));
+const ICON={heart:'❤',kidney:'🫘',brain:'🧠',female:'♀',breast:'🎀',lungs:'🫁',teeth:'🦷',digest:'🍽'};
+api.lazy(()=>(window.atlasDetails?window.atlasDetails():[]).map(([id,name,sub])=>['3D:Крупный вид органов',`${ICON[id]||'🔍'} ${name}`,sub,async()=>{api.close();leave();await window.atlas.openDetail(id)}]));
 })();

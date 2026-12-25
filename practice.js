@@ -36,17 +36,23 @@ const wrap=el('div',root,'tr-wrap'),head=el('div',wrap,'tr-head');
 const back=btn(head,'‹',()=>api.back(),'tr-ic'),title=el('h2',head);
 btn(head,'✕',()=>api.close(),'tr-ic').setAttribute('aria-label','Закрыть');back.setAttribute('aria-label','Назад');
 const body=el('div',wrap);
-const PAGES={},ORDER=[];let cur='home',cleanups=[];
+const PAGES={},ORDER=[],LAZY=[];let cur='home',cleanups=[];
+/* группы с пометкой «3D:» попадают в раздел «3D», остальные — в «Практику» */
+const is3d=g=>g.startsWith('3D:');
+const home=three=>{title.textContent=three?'3D':'Практика';const groups=new Map;
+ for(const [group,name,desc,fn] of [...ORDER,...LAZY.flatMap(f=>f())])if(is3d(group)===three){const g=group.replace('3D:','');groups.has(g)||groups.set(g,[]);groups.get(g).push([name,desc,fn])}
+ for(const [g,list] of groups){el('h3',body,null,g);for(const [name,desc,fn] of list){const b=btn(body,name,fn);el('small',b,null,desc)}}};
 const clean=()=>{cleanups.forEach(f=>f());cleanups=[]};
 const api={
  el,btn,store,rnd,pick,mix,num,
  onLeave:f=>cleanups.push(f),
- page(group,id,name,desc,render){PAGES[id]={name,render};ORDER.push([group,id,name,desc])},
- show(id){clean();cur=id;body.textContent='';root.hidden=false;root.scrollTop=0;back.style.visibility=id==='home'?'hidden':'';
-  if(id!=='home'){title.textContent=PAGES[id].name;PAGES[id].render(body);return}
-  title.textContent='Практика';let g='';
-  for(const [group,pid,name,desc] of ORDER){if(group!==g){g=group;el('h3',body,null,g)}const b=btn(body,name,()=>api.show(pid));el('small',b,null,desc)}},
- back(){cur==='home'?api.close():api.show('home')},
+ page(group,id,name,desc,render){PAGES[id]={name,group,render};ORDER.push([group,name,desc,()=>api.show(id)])},
+ action(group,name,desc,fn){ORDER.push([group,name,desc,fn])},
+ lazy(f){LAZY.push(f)},
+ show(id){clean();cur=id;body.textContent='';root.hidden=false;root.scrollTop=0;back.style.visibility=id==='home'||id==='home3d'?'hidden':'';
+  if(PAGES[id]){title.textContent=PAGES[id].name;PAGES[id].render(body);return}
+  home(id==='home3d')},
+ back(){PAGES[cur]?api.show(is3d(PAGES[cur].group)?'home3d':'home'):api.close()},
  close(){clean();root.hidden=true}
 };
 window.PR=api;window.trBack=api.back;
@@ -131,5 +137,18 @@ api.page('Тренажёры','latin','🃏 Латинские карточки'
 addEventListener('load',()=>setTimeout(()=>{const open=()=>api.show('home');const row=document.querySelector('header .row2')||document.querySelector('header');
  const b=el('button',null,'phys-open tr-open','🎓 Практика');b.type='button';b.onclick=e=>{e.stopPropagation();open()};
  const phys=row.querySelector('.phys-open');phys?phys.after(b):row.append(b);
- el('style',document.head).textContent='@media(max-width:600px){header .row2{gap:4px!important}header .row2 .tr-open,header .row2 .phys-open,header .row2 #btnMed{font-size:11.5px!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;min-width:0}header .row2 .atlas-switcher{min-width:0;flex:1.15 1 0}header .row2 .phys-open:not(.tr-open){flex:1.2 1 0;font-size:11px!important;padding:0!important}header .row2 #atlasMenuBtn{font-size:11px!important;padding:0 3px!important;line-height:1.15;white-space:normal}}'},0));
+ const c=el('button',null,'d3-open','🧊 3D');c.type='button';c.onclick=e=>{e.stopPropagation();api.show('home3d')};row.append(c);
+ /* значки в отдельных span, чтобы на узком телефоне их можно было спрятать */
+ for(const x of [document.getElementById('btnMed'),phys,b,c]){if(!x)continue;const m=x.textContent.trim().match(/^(\S+)\s+(.*)$/);if(!m)continue;x.textContent='';el('span',x,'ic',m[1]+' ');x.append(m[2])}
+ el('style',document.head).textContent=`
+header .row2 .d3-open{order:1!important;height:36px;border-radius:12px;border:1px solid var(--accent);background:var(--panel2);color:var(--accent2);font:inherit;font-size:12px;font-weight:700;padding:0 14px;cursor:pointer;white-space:nowrap}
+@media(max-width:600px){header .row2{gap:4px!important}
+header .row2>:is(#btnMed,.phys-open,.d3-open){flex:1 0 auto!important;justify-content:center;text-align:center;min-width:0;font-size:11.5px!important;padding:0 6px!important;white-space:nowrap}
+header>.atlas-switcher{order:3!important;flex:0 0 104px;min-width:0}
+header>.atlas-switcher #atlasMenuBtn{width:100%;height:36px;padding:0 4px;border-radius:12px;border:1px solid var(--accent);background:var(--panel2);color:var(--accent2);font-size:10.5px;font-weight:700;line-height:1.05;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+header>.atlas-switcher .atlas-menu{left:auto!important;right:0!important}}
+@media(max-width:380px){header .row2 .ic{display:none}}`;
+ const atlas=document.querySelector('.atlas-switcher'),narrow=matchMedia('(max-width:600px)');
+ const place=()=>{if(narrow.matches)row.before(atlas);else row.append(atlas)};
+ if(atlas){narrow.addEventListener('change',place);place()}},0));
 })();

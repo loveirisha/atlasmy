@@ -89,7 +89,7 @@ const A=[
 const bleedPoint=async i=>{if(!ready())return;const [n,en,f,view,text]=A[i];api.close();endModel();
  showBar(n,text,[['‹ К списку',()=>{endModel();api.show('bleed')}],['✕ Убрать',endModel,'x']]);
  await window.atlasPoint([n,en,f,view,'arteries'])};
-api.page('На 3D-модели','bleed','🩸 Остановка кровотечения','Точки прижатия артерий и места для жгута',box=>{
+api.page('3D:Тело и первая помощь','bleed','🩸 Остановка кровотечения','Точки прижатия артерий и места для жгута',box=>{
  el('p',box,null,'Выберите точку: она появится на модели. Положение приблизительное.');
  A.forEach((a,i)=>{const b=btn(box,a[0],()=>bleedPoint(i));el('small',b,null,a[4])})});
 
@@ -130,7 +130,7 @@ const regions=async()=>{if(!ready())return;api.close();endModel();showBar('За�
  showBar('9 областей живота','Нажмите на номер, чтобы увидеть органы этой области. Границы приблизительные.',[['Начать с первой',()=>info(0)],['✕ Убрать',endModel,'x']]);
  window.atlasFrame(mid,(yt+yb)/2,z,(yt-yb)*1.08,out*2.3,sign,bar.getBoundingClientRect().top-vp.getBoundingClientRect().top-30)};
 window.trModelClose=endModel;
-api.page('На 3D-модели','regions','🧭 9 областей живота','Что находится под каждой областью',box=>{
+api.page('3D:Тело и первая помощь','regions','🧭 9 областей живота','Что находится под каждой областью',box=>{
  el('p',box,null,'На модели появятся границы девяти областей. Нажмите на номер, чтобы подсветить органы.');btn(box,'Показать на модели',regions);
  REG.forEach(([n,t],i)=>{const c=el('div',box,'tr-card');el('p',c,null,`${i+1}. ${n}`).style.fontWeight='600';el('p',c,null,t)})});
 
@@ -138,7 +138,7 @@ api.page('На 3D-модели','regions','🧭 9 областей живота'
 const showPts=async p=>{if(!ready())return;api.close();endModel();
  showBar(p[0],'Положение приблизительное, для ориентира.',[['‹ К списку',()=>{endModel();api.show('points')}],['✕ Убрать',endModel,'x']]);
  await window.atlasPoint(p)};
-api.page('На 3D-модели','points','📍 Точки на 3D','Места уколов, пульс и другие ориентиры',box=>{
+api.page('3D:Тело и первая помощь','points','📍 Точки на 3D','Места уколов, пульс и другие ориентиры',box=>{
  el('p',box,null,'Нажмите точку, чтобы увидеть её на модели. Положение приблизительное.');
  (window.atlasPTS||[]).forEach(p=>btn(box,p[0],()=>showPts(p)))});
 })();
