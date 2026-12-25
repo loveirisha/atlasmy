@@ -663,6 +663,8 @@ addEventListener('DOMContentLoaded',()=>{
 <script>window.ATLAS_SITE=true;</script>
 <script type="module" src="app.js"></script>
 <script src="physio.js"></script>
+<script src="practice.js"></script>
+<script src="practice2.js"></script>
 <script>(()=>{const b=document.getElementById('btnLabels');const sync=()=>{const on=b.classList.contains('active'),t=on?'Выключить подписи':'Включить подписи';if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',on)};new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']});sync()})();</script>
 <style>
 .p3box>canvas:first-child{border-radius:14px 14px 0 0!important}
@@ -743,11 +745,11 @@ body.light .hotkeys kbd{background:#fff!important;color:#14251e!important;border
 <script>
 addEventListener('load',()=>{
  const box=document.getElementById('medChips');
- const GROUPS=[['Манипуляции',['Инъекции','Пульс и давление','Выслушивание','Электроды ЭКГ','Термометрия','Расчёт доз и разведение']],
+ const GROUPS=[['Манипуляции',['Инъекции','Пульс и давление','Электроды ЭКГ','Термометрия','Расчёт доз и разведение']],
   ['Неотложная помощь',['Реанимация (СЛР)','Неотложные состояния','Помощь детям']],
   ['Уход',['Асептика и безопасность','Пролежни и уход','Зубы и полость рта']],
   ['Теория',['Круги кровообращения','Дыхание','Пищеварение','Нормы показателей']],
-  ['Проверка себя',['✔ Тест','📍 Точки на 3D','📊 Прогресс']],
+  ['Проверка себя',['✔ Тест','📊 Прогресс']],
   ['Все темы',['Показать всё','Убрать всё']]];
  const mo=new MutationObserver(group);
  function group(){

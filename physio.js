@@ -779,6 +779,8 @@ const shown=e=>e&&!e.hidden&&e.offsetParent!==null;
 const mobile=()=>innerWidth<=960;
 const layers=()=>{const L=[],add=(on,f)=>on&&L.push(f),click=id=>()=>document.getElementById(id).click();
 add($('#hello'),()=>$('#hello button').click());
+add($('#tr')&&!$('#tr').hidden,()=>window.trBack());
+add($('#trBar'),()=>window.trModelClose());
 add($('#phys .ph-wrap.big'),()=>$('#phys .ph-full').click());
 add(!root.hidden,()=>close.click());
 add($('#tools')&&!$('#tools').hidden,click('toolsClose'));
