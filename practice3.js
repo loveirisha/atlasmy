@@ -322,7 +322,7 @@ api.page('3D:Стоматология','bite','😬 Прикусы на 3D','9 �
 
 /* ---------- остальное в разделе «3D» ---------- */
 api.action('3D:Стоматология','🔍 Угадай инструмент','Назовите инструмент по 3D-модели',toolQuiz);
-api.action('3D:Инструменты','🦷 Стоматологические приборы','Щипцы, элеваторы, распаторы, ложки и другое',()=>openTools('dent'));
+api.action('3D:Инструменты','🦷 Стоматологические приборы','Более 200 инструментов и приборов, по задачам',()=>openTools('dent'));
 api.action('3D:Инструменты','✂ Хирургия','Скальпели, зажимы, пинцеты, расширители, швы',()=>openTools('surg'));
 const ICON={heart:'❤',kidney:'🫘',brain:'🧠',female:'♀',breast:'🎀',lungs:'🫁',teeth:'🦷',digest:'🍽'};
 api.lazy(()=>(window.atlasDetails?window.atlasDetails():[]).map(([id,name,sub])=>['3D:Крупный вид органов',`${ICON[id]||'🔍'} ${name}`,sub,async()=>{api.close();leave();await window.atlas.openDetail(id)}]));
