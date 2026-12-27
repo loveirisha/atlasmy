@@ -320,3 +320,4 @@ dev(LA,'3D-принтер стоматологический','Печатает 
 const ORDER=[EX,AN,IS,HP,RE,EN,PE,FO,EL,CU,BO,SU,RT,IM,PR,OR,CH,EQ,ST,LA];
 const rank=t=>t.dep==='dent'?ORDER.indexOf(t.grp):ORDER.length;
 CAT.sort((a,b)=>rank(a)-rank(b));
+export {col,at,rbox,screen,knob,keys,cable,pen,pedal,unit,plier,jaw,J,WHITE,TEAL,BLUE,DARK,GREY,ORANGE,YELLOW,RED,GREEN,PINK,VIOLET,IVORY,SCREEN,GLOW};

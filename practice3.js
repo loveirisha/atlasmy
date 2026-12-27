@@ -327,7 +327,7 @@ api.action('3D:Биомеханика','🏃 Биомеханика','Суста
 /* крестик в биомеханике возвращает в раздел «3D» */
 addEventListener('bio-close',()=>api.show('home3d'));
 api.action('3D:Инструменты','🦷 Стоматологические приборы','Более 200 инструментов и приборов, по задачам',()=>openTools('dent'));
-api.action('3D:Инструменты','✂ Хирургия','Скальпели, зажимы, пинцеты, расширители, швы',()=>openTools('surg'));
+api.action('3D:Инструменты','✂ Хирургия','Более 280 инструментов и оборудования, по задачам',()=>openTools('surg'));
 const ICON={heart:'❤',kidney:'🫘',brain:'🧠',female:'♀',breast:'🎀',lungs:'🫁',teeth:'🦷',digest:'🍽'};
 api.lazy(()=>(window.atlasDetails?window.atlasDetails():[]).map(([id,name,sub])=>['3D:Крупный вид органов',`${ICON[id]||'🔍'} ${name}`,sub,async()=>{api.close();leave();await window.atlas.openDetail(id)}]));
 })();

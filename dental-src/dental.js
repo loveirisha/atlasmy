@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {CAT} from './tools2.js';
+import {CAT} from './tools3.js';
 
 const CSS=`#tools{position:fixed;inset:0;z-index:130;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
 #tools[hidden]{display:none}#tools .th{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)}
