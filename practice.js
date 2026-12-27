@@ -47,7 +47,7 @@ const api={
  el,btn,store,rnd,pick,mix,num,
  onLeave:f=>cleanups.push(f),
  page(group,id,name,desc,render){PAGES[id]={name,group,render};ORDER.push([group,name,desc,()=>api.show(id)])},
- action(group,name,desc,fn){ORDER.push([group,name,desc,fn])},
+ action(group,name,desc,fn,first){ORDER[first?'unshift':'push']([group,name,desc,fn])},
  lazy(f){LAZY.push(f)},
  show(id){clean();cur=id;body.textContent='';root.hidden=false;root.scrollTop=0;back.style.visibility=id==='home'||id==='home3d'?'hidden':'';
   if(PAGES[id]){title.textContent=PAGES[id].name;PAGES[id].render(body);return}

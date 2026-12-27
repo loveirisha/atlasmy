@@ -779,6 +779,7 @@ const shown=e=>e&&!e.hidden&&e.offsetParent!==null;
 const mobile=()=>innerWidth<=960;
 const layers=()=>{const L=[],add=(on,f)=>on&&L.push(f),click=id=>()=>document.getElementById(id).click();
 add($('#tour'),()=>window.tourClose());
+add($('#bio')&&!$('#bio').hidden,()=>window.BIO.back());
 add($('#tr')&&!$('#tr').hidden,()=>window.trBack());
 add($('#trBar'),()=>window.trModelClose());
 add($('#phys .ph-wrap.big'),()=>$('#phys .ph-full').click());
