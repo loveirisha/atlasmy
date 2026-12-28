@@ -190,6 +190,7 @@ M.ear=()=>{const w=st(Math.sin(q*9),6),m=k>0?w*2.2:0;
  if(k>2)for(let j=0;j<8;j++){const u=(q*.4-j*.02+1)%1;S(...at(cp,u),4-j*.35,'#fff3a0',j?0:'волна в перилимфе')}
  if(k>3)for(let j=0;j<3;j++)S(...at([[42,-12,12],[60,-4,6],[116,4,0]],(q*.9+j/3)%1),4,Y,j?0:'сигнал в мозг')};
 delete M.lungsX;
+const Z3={},YW={};(window.PHYS3D||[]).forEach(f=>f({S,T,Md,F,at,ring,Lf,M,anat,HRE,cl,add,Z:Z3,Yw:YW,A:()=>A,get q(){return q},get k(){return k},get cur(){return last[0]}}));
 const box=document.createElement('div');box.style.cssText='position:relative;margin-bottom:8px';
 box.innerHTML='<canvas style="display:block;width:100%;aspect-ratio:9/8;border:1px solid var(--border);border-radius:12px;touch-action:none"></canvas><canvas style="position:absolute;left:0;top:0;width:100%;aspect-ratio:9/8;pointer-events:none"></canvas><div style="position:absolute;right:8px;top:8px;display:flex;gap:6px"><button class="ctrl-btn">+</button><button class="ctrl-btn">−</button></div>';
 const[cv,ov,bt]=box.children,gl=cv.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true}),x=ov.getContext('2d');
@@ -213,7 +214,7 @@ const one=(m,o,sc,c,al)=>{gl.uniform3fv(uo_,o);gl.uniform3fv(usc,sc);gl.uniform3
 function paint3(){if(!last||!M[last[0].id])return;const[cur,t]=last;q=t*cur.dur;k=0;cur.phases.forEach((p,j)=>{if(t>=p[0])k=j});A=[];M[cur.id]();
 const W_=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!W_)return;if(cv.width!==Math.round(W_*d)){for(const c of[cv,ov]){c.width=W_*d;c.height=H*d}}
 const light=document.body.classList.contains('light');cv.style.background=light?'radial-gradient(circle at 50% 40%,#fff,#d5e2dd)':'radial-gradient(circle at 50% 40%,#1d342c,#060b09)';
-const a=yaw+Math.sin(q*.45)*.3,c=Math.cos(a),s=Math.sin(a),ct=Math.cos(tilt),st=Math.sin(tilt),R_=[c,s*st,-s*ct,0,ct,st,s,-c*st,c*ct].map(v=>v*zoom*({reflex:1.15,muscle:1.2,dm:1.2,thy:1.05,ear:1.3}[cur.id]||1));
+const a=yaw+Math.sin(q*.45)*.3+(cur.id in YW?YW[cur.id]-.35:0),c=Math.cos(a),s=Math.sin(a),ct=Math.cos(tilt),st=Math.sin(tilt),R_=[c,s*st,-s*ct,0,ct,st,s,-c*st,c*ct].map(v=>v*zoom*({reflex:1.15,muscle:1.2,dm:1.2,thy:1.05,ear:1.3}[cur.id]||Z3[cur.id]||1));
 gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniformMatrix3fv(uR,false,R_);
 for(const pass of[0,1]){gl.depthMask(!pass);for(const it of A){if((it.al<1)!==!!pass)continue;if(it.t)one(Array.isArray(it.r)?loft(it.t,it.r,it.z):tube(it.t,it.r),[0,0,0],[1,1,1],it.c,it.al);else if(it.f){const ps=load(it.f);if(ps)for(const p of ps){if(it.re&&!it.re.test(p.name))continue;const f=it.fx&&it.fx(p.name,p),sc=it.s.map((v,i)=>v*(f?f[0][i]:1)),o=it.p.map((v,i)=>v+(f?f[1][i]*(it.s[i]-sc[i])+(i===1?f[2]*it.s[i]:0):0));one(p.m,o,sc,typeof it.c==='function'?it.c(p.name):it.c,it.al)}}else one(sph,it.p,it.s,it.c,it.al)}}
 x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W_,H);x.font='600 12px system-ui';x.lineJoin='round';const used=[];
@@ -223,7 +224,7 @@ const right=px>=W_/2,w=x.measureText(it.l).width,tx=right?W_-w-10:10;let ty=Math
 x.strokeStyle=light?'#4d6b60':'#7fb8a3';x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(right?tx-5:tx+w+5,ty);x.stroke();x.fillStyle=light?'#fffd':'#0b1612dd';x.fillRect(tx-5,ty-10,w+10,20);x.fillStyle=light?'#14231d':'#d5e3dc';x.fillText(it.l,tx,ty+4);x.beginPath();x.arc(px,py,2.5,0,7);x.fill()}
 x.fillStyle=light?'#41574e':'#9db5aa';x.fillText('3D · вращайте, щипок для масштаба',10,H-12)}
 const lbtn=bt.appendChild(document.createElement('button'));lbtn.className='ctrl-btn';const sync=()=>{lbtn.textContent=lab?'Скрыть подписи':'Показать подписи';lbtn.setAttribute('aria-pressed',lab)};lbtn.onclick=()=>{lab=!lab;sync();paint3()};sync();
-window.P3=(cur,t)=>{last=[cur,t];const w=document.querySelector('#phys .ph-wrap');if(!box.isConnected&&w)w.before(box);paint3()};
+window.P3=(cur,t)=>{last=[cur,t];const w=document.querySelector('#phys .ph-wrap');if(!box.isConnected&&w)w.before(box);box.classList.toggle('flat',!M[cur.id]);paint3()};
 const scale=f=>{zoom=Math.max(.6,Math.min(2.6,zoom*f));paint3()};bt.children[0].onclick=()=>scale(1.2);bt.children[1].onclick=()=>scale(1/1.2);
 cv.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?1.1:.9)};cv.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=e=>ptr.delete(e.pointerId);
 cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(ptr.size===2){const b=[...ptr].find(p=>p[0]!==e.pointerId)[1];scale(Math.hypot(n[0]-b[0],n[1]-b[1])/(Math.hypot(o[0]-b[0],o[1]-b[1])||1))}else{yaw+=(n[0]-o[0])*.012;tilt=Math.max(-1.2,Math.min(1.2,tilt+(n[1]-o[1])*.008));paint3()}ptr.set(e.pointerId,n)};
@@ -724,6 +725,9 @@ S.push(mkCard('stroke','path','Инсульт: распознать','Любой
 S.push(mkCard('ana','path','Анафилаксия','Быстрая тяжёлая аллергическая реакция.',[['Признаки','Отёк горла или языка, трудно дышать, слабость, обморок, часто сыпь.'],['Адреналин','Сразу в наружную поверхность середины бедра, если есть автоинъектор.'],['Звонить 103 или 112','Даже если стало лучше.'],['Положение','Лёжа с поднятыми ногами; при трудном дыхании полусидя. Не вставать.'],['Повтор','Нет улучшения через 5 минут: вторая доза, если есть.']],[['Что вводят первым?','Адреналин в мышцу бедра.']]));
 S.push(mkCard('thy','reg','Щитовидная железа','Обратная связь гормонов, упрощённо.',[['Гипоталамус','Выделяет тиреолиберин.'],['Гипофиз','Выделяет ТТГ.'],['Щитовидная железа','Вырабатывает Т4 и Т3: они задают темп обмена веществ.'],['Обратная связь','Много Т4 и Т3: ТТГ снижается. Мало: ТТГ растёт.']],[['ТТГ высокий, Т4 низкий. О чём это говорит?','О сниженной функции железы (гипотиреоз). Диагноз ставит врач.']]));
 const CATS=[['heart','Сердце и кровь'],['org','Органы'],['reg','Регуляция'],['sense','Чувства'],['path','Патология']];
+const SUBS={org:['Пищеварение','Дыхание','Кровь и защита','Опора и движение','Выделение и размножение','Кожа'],reg:['Нервная система','Гормоны','Постоянство среды'],sense:['Зрение','Слух и равновесие','Вкус и обоняние','Кожа и боль'],path:['Сердце и сосуды','Дыхание','Пищеварение','Почки и мочевые пути','Обмен и гормоны','Нервная система','Кровь и иммунитет','Кости и суставы','Глаза и уши','Травмы и отравления']};
+const HELP={S,P,E,lb,sm,tube,rbc,mix,dot,line,box,flow,along,poly,T2,card,arrow,chip,hex,graph,blob,curve,seg,lerp,clamp,Y,bact,scale,RA,LA,RV,LV,WALL,vessels};
+(window.PHYS_EXT||[]).forEach(f=>f(HELP));
 S.find(x=>x.id==='circ').c=S.find(x=>x.id==='clot').c='heart';
 /* объём: каждый сплошной цвет заменяется на градиент со светом сверху-слева */
 const shade=(h,k)=>'#'+[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16);return Math.round(k>0?v+(255-v)*k:v*(1+k)).toString(16).padStart(2,'0')}).join('');
@@ -749,20 +753,37 @@ body.light #phys svg text{fill:#14231d;stroke:#fff}body.light #phys svg text.s{f
 body.light #phys svg text[style*="#14201b"],body.light #phys svg text[style*="#10201c"]{stroke:none}
 body.light #phys svg rect[fill="#101f1b"],body.light #phys svg rect[fill="#10201c"],body.light #phys svg rect[fill="#13242d"],body.light #phys svg rect[fill="#0a1411"],body.light #phys svg rect[fill="#1d2f26"]{fill:#eef4f1}
 body.light #phys svg rect[fill="#4a1a22"],body.light #phys svg rect[fill="#3a1f25"],body.light #phys svg rect[fill="#5e1f28"]{fill:#f6c9cc}
+.ph-subs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.ph-subs[hidden],.ph-list[hidden],#phys .ph-chips[hidden],#phys .ph-cats[hidden]{display:none!important}.ph-subs button{flex-shrink:0;min-height:34px;font-size:12px;border-radius:999px}
+.ph-list{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:4px 10px 10px;margin-bottom:10px;max-height:62vh;overflow:auto}.ph-list b{display:block;margin:10px 0 6px;font-size:13px;color:var(--accent2)}.ph-list>div{display:flex;flex-wrap:wrap;gap:6px}.ph-list button{min-height:36px;font-size:13px;text-align:left}
+.ph-info{display:grid;gap:8px;margin:8px 0}.ph-info section{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}.ph-info b{display:block;color:var(--accent2);font-size:13px}.ph-info section.urgent{border-color:#e0605a;background:#e0605a1c}.ph-info section.urgent b{color:#ff8b86}body.light .ph-info section.urgent b{color:#b3261e}
 .view-controls .phys-open{flex-shrink:0;background:transparent;border:1px solid var(--accent);border-radius:7px;color:var(--accent2);font-weight:700;font-size:12px;padding:6px 10px;cursor:pointer}`;
 const root=el('div',document.body);root.id='phys';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Физиология');
 const head=el('div',root,'ph-head');el('h2',head,null,'Физиология в движении');const close=el('button',head,'ctrl-btn','✕ К атласу');
-const cats=el('div',root,'ph-cats'),chips=el('div',root,'ph-chips'),stage=el('div',root),wrap=el('div',stage,'ph-wrap');
+const cats=el('div',root,'ph-cats'),subs=el('div',root,'ph-subs'),list=el('div',root,'ph-list'),chips=el('div',root,'ph-chips'),stage=el('div',root),wrap=el('div',stage,'ph-wrap');list.hidden=true;
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 450');svg.setAttribute('role','img');wrap.appendChild(svg);const full=el('button',wrap,'ctrl-btn ph-full','⛶ Крупнее');full.setAttribute('aria-label','На весь экран');
 const ctr=el('div',stage,'ph-row'),prev=el('button',ctr,'ctrl-btn','⏮'),play=el('button',ctr,'ctrl-btn'),next=el('button',ctr,'ctrl-btn','⏭'),speed=el('button',ctr,'ctrl-btn'),tags=el('button',ctr,'ctrl-btn','Подписи: вкл'),range=el('input',ctr);
 range.type='range';range.min=0;range.max=1000;range.setAttribute('aria-label','Ход процесса');prev.setAttribute('aria-label','Предыдущий этап');next.setAttribute('aria-label','Следующий этап');
-const text=el('div',stage,'ph-text');text.setAttribute('aria-live','polite');const tb=el('b',text),tp=el('span',text),note=el('p',stage,'note'),quiz=el('div',stage);
+const text=el('div',stage,'ph-text');text.setAttribute('aria-live','polite');const tb=el('b',text),tp=el('span',text),note=el('p',stage,'note'),info=el('div',stage,'ph-info'),quiz=el('div',stage);
 let cur=S[0],t=0,playing=true,rate=1,last=0,ph=-1,raf=0;
 const paint=()=>{svg.innerHTML=volume(cur.draw(t));window.P3&&P3(cur,t);range.value=t*1000;let i=0;cur.phases.forEach((p,j)=>{if(t>=p[0])i=j});if(i!==ph){ph=i;tb.textContent=`${i+1} из ${cur.phases.length}. ${cur.phases[i][1]}`;tp.textContent=cur.phases[i][2]}};
 const labels=()=>{play.textContent=playing?'❚❚ Пауза':'▶ Пуск';speed.textContent=`Скорость ×${rate}`};
 const loop=now=>{if(root.hidden)return;if(playing&&last){t=(t+Math.min(.1,(now-last)/1000)*rate/(cur.dur*1.8))%1;paint()}last=now;raf=requestAnimationFrame(loop)};
-const select=s=>{cur=s;t=0;ph=-1;svg.setAttribute('aria-label',s.title);note.textContent=s.note+' Схема упрощена.';quiz.textContent='';el('h4',quiz,null,'Проверь себя');for(const[q,a]of s.quiz){const d=el('details',quiz);el('summary',d,null,q);el('p',d,null,a)}[...chips.children].forEach((b,i)=>{b.classList.toggle('on',S[i]===s);b.hidden=S[i].c!==s.c});[...cats.children].forEach((b,i)=>b.classList.toggle('on',CATS[i][0]===s.c));wrap.scrollLeft=0;paint()};
-S.forEach(s=>{el('button',chips,'ctrl-btn',s.title).onclick=()=>select(s)});CATS.forEach(([c,n])=>{el('button',cats,'ctrl-btn',n).onclick=()=>select(S.find(s=>s.c===c))});
+const inSub=c=>(SUBS[c]||[null]).map(n=>[n,S.filter(x=>x.c===c&&(!n||x.sub===n))]).filter(g=>g[1].length);
+let listMode='';
+const renderList=(word)=>{list.textContent='';const groups=word?CATS.flatMap(([c,n])=>inSub(c).map(([sn,a])=>[sn?n+' · '+sn:n,a.filter(x=>(x.title+' '+(sn||'')).toLowerCase().includes(word))])).filter(g=>g[1].length):inSub(cur.c).map(([sn,a])=>[sn||CATS.find(v=>v[0]===cur.c)[1],a]);
+for(const[h,a]of groups){el('b',list,null,`${h} · ${a.length}`);const row=el('div',list);for(const x of a){const b=el('button',row,'ctrl-btn'+(x===cur?' on':''),x.title);b.onclick=()=>{select(x);root.scrollTop=0}}}
+if(!groups.length)el('b',list,null,'Ничего не найдено')};
+const showList=(mode,word)=>{listMode=mode;list.hidden=!mode;chips.hidden=!!mode;cats.hidden=subs.hidden=mode==='search';if(mode)renderList(word);[...subs.children].forEach(b=>b.classList.contains('ph-all')&&b.classList.toggle('on',mode==='all'))};
+const scrollTo_=(row,b)=>{if(b)row.scrollLeft=Math.max(0,b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2)};
+const marks=()=>{const s=cur;[...chips.children].forEach((b,i)=>{b.classList.toggle('on',S[i]===s);b.hidden=S[i].c!==s.c||S[i].sub!==s.sub});[...cats.children].forEach((b,i)=>b.classList.toggle('on',CATS[i][0]===s.c));
+subs.textContent='';const g=inSub(s.c),total=g.reduce((n,x)=>n+x[1].length,0),all=el('button',subs,'ctrl-btn ph-all',`☰ Все темы · ${total}`);all.onclick=()=>showList(listMode==='all'?'':'all');
+if(SUBS[s.c])for(const[n,a]of g){const b=el('button',subs,'ctrl-btn'+(n===s.sub?' on':''),`${n} · ${a.length}`);b.onclick=()=>select(a[0])}
+scrollTo_(subs,subs.querySelector('button.on:not(.ph-all)'));scrollTo_(chips,chips.querySelector('.on'))};
+const select=s=>{cur=s;t=0;ph=-1;svg.setAttribute('aria-label',s.title);note.textContent=s.note+' Схема упрощена.';quiz.textContent='';el('h4',quiz,null,'Проверь себя');for(const[q,a]of s.quiz){const d=el('details',quiz);el('summary',d,null,q);el('p',d,null,a)}
+info.textContent='';for(const[h,x]of s.info||[]){const d=el('section',info,h.startsWith('🚨')?'urgent':'');el('b',d,null,h);el('span',d,null,x)}
+showList('');window.physSelected?.();marks();wrap.scrollLeft=0;paint()};
+window.physSearch=word=>{if(word)showList('search',word);else{showList('');marks()}};
+S.forEach(s=>{el('button',chips,'ctrl-btn',s.title).onclick=()=>select(s)});CATS.forEach(([c,n])=>{el('button',cats,'ctrl-btn',`${n} · ${S.filter(x=>x.c===c).length}`).onclick=()=>select(inSub(c)[0][1][0])});
 const zoom=on=>{wrap.classList.toggle('big',on);full.textContent=on?'✕ Свернуть':'⛶ Крупнее';full.setAttribute('aria-label',on?'Свернуть':'На весь экран')};full.onclick=()=>zoom(!wrap.classList.contains('big'));
 const jump=d=>{playing=false;const p=cur.phases,i=(ph+d+p.length)%p.length,end=p[i+1]?p[i+1][0]:1;t=p[i][0]+(end-p[i][0])*.6;paint();labels()};
 tags.onclick=()=>{const off=svg.classList.toggle('nolabels');tags.textContent='Подписи: '+(off?'выкл':'вкл')};
@@ -818,7 +839,7 @@ let seen=[];try{seen=JSON.parse(localStorage.getItem('physSeen'))||[]}catch{}
 const sync=()=>{const n=nameOf();if(n&&!seen.includes(n)){seen.push(n);try{localStorage.setItem('physSeen',JSON.stringify(seen))}catch{}}
 chips().forEach(b=>{const x=b.textContent.replace('✓ ','');const w=x;if(b.textContent!==w)b.textContent=w});d3.hidden=!model()};
 R.addEventListener('click',()=>setTimeout(sync));sync();
-let back=null;q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v&&!back)back=chips().map(b=>b.hidden);chips().forEach((b,i)=>b.hidden=v?!b.textContent.toLowerCase().includes(v):back?back[i]:b.hidden);if(!v)back=null;cats.hidden=!!v};
+q.oninput=()=>window.physSearch(q.value.trim().toLowerCase());window.physSelected=()=>{q.value=''};
 th.onclick=()=>document.getElementById('btnTheme').click();
 d3.onclick=()=>{const m=model();[...R.querySelectorAll('button')].find(b=>b.textContent.includes('К атласу')).click();document.getElementById('atlasMenuBtn').click();
 const o=[...document.querySelectorAll('button,.atlas-option')].find(b=>b.textContent.trim().startsWith(m));if(o)o.click()};}

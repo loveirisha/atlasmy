@@ -450,6 +450,8 @@ addEventListener('DOMContentLoaded',()=>{
  html #phys>div:has(>.ph-wrap)>.p3box{grid-column:1;grid-row:1/6;justify-self:center;width:100%;max-width:max(440px,calc((100vh - 420px) * 1.125))}
  html #phys>div:has(>.ph-wrap):not(:has(>.p3box:not([hidden]):not([style*="display: none"])))>.ph-wrap{grid-column:1;grid-row:1/6}
  html #phys .ph-wrap:not(.big) svg{max-height:calc(100vh - 340px)}
+ html #phys>div:has(>.p3box.flat)>.p3box{grid-column:2;grid-row:auto}
+ html #phys>div:has(>.p3box.flat)>.ph-wrap{grid-column:1;grid-row:1/8}
 }
 </style>
 </head>
@@ -662,6 +664,9 @@ addEventListener('DOMContentLoaded',()=>{
 </div>
 <script>window.ATLAS_SITE=true;</script>
 <script type="module" src="app.js"></script>
+<script src="physio-art.js"></script>
+<script src="physio-path.js"></script><script src="physio-3d.js"></script>
+<script src="physio-more.js"></script>
 <script src="physio.js"></script>
 <script src="practice.js"></script>
 <script src="practice2.js"></script>
@@ -677,6 +682,7 @@ addEventListener('DOMContentLoaded',()=>{
 .p3box>canvas:first-child{border-radius:14px 14px 0 0!important}
 .p3box .ctrl-btn{min-height:34px;padding:5px 11px;font-size:12px;border-radius:999px}
 .p3cap{border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;background:var(--panel);color:var(--text);padding:10px 12px 12px}
+.p3box.flat>canvas,.p3box.flat>div:not(.p3cap){display:none!important}
 .p3seg{display:flex;gap:4px;margin-bottom:10px}
 .p3seg button{flex:1;height:16px;border:0;padding:6px 0;background:var(--border);background-clip:content-box;cursor:pointer}
 .p3seg button.on{background-color:var(--accent)}
@@ -698,7 +704,7 @@ addEventListener('DOMContentLoaded',()=>{
 <script>addEventListener('load',()=>{
 const $=q=>document.querySelector(q),mk=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;p&&p.append(e);return e};
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,PREV='M6 5h2v14H6zM20 5v14L9 12z',NEXT='M16 5h2v14h-2zM4 5l11 7-11 7z',PLAY='M7 4l13 8-13 8z',PAUSE='M6 5h4v14H6zM14 5h4v14h-4z';
-const VIEW={heart:'heart',cond:'heart',ecg:'heart',block:'heart',mi:'heart',gas:'lungs',asthma:'lungs',kidney:'kidney',raas:'kidney',dig:'digest',cycle:'female',stroke:'brain',nerve:'brain',eye:'eye',ear:'ear'};
+const VIEW={heart:'heart',cond:'heart',ecg:'heart',block:'heart',mi:'heart',gas:'lungs',asthma:'lungs',kidney:'kidney',raas:'kidney',dig:'digest',cycle:'female',stroke:'brain',nerve:'brain',eye:'eye',ear:'ear',angina:'heart',hf:'heart',afib:'heart',vfib:'heart',avs:'heart',pneum:'lungs',copd:'lungs',ptx:'lungs',pe:'lungs',pedema:'lungs',tbc:'lungs',breath:'lungs',breathc:'lungs',kstone:'kidney',pyelo:'kidney',glom:'kidney',ckd:'kidney',adh:'kidney',gastr:'digest',ulcer:'digest',gerd:'digest',append:'digest',gall:'digest',pancr:'digest',hepat:'digest',cirr:'digest',liverf:'digest',panc:'digest',gut:'digest',colon:'digest',hstroke:'brain',epil:'brain',park:'brain',alz:'brain',ms:'brain',mening:'brain',lobes:'brain',catar:'eye',glauc:'eye',myop:'eye',detach:'eye',accom:'eye',rods:'eye',otitis:'ear',vestib:'ear',preg:'female'};
 const opt=id=>VIEW[id]&&$(`.atlas-option[data-detail="${VIEW[id]}"]`);
 /* пояснение в 3D-окне */
 let cap,ui,shown='';
