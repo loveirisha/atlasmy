@@ -9,10 +9,10 @@ const ss=a=>a*a*(3-2*a),st=(a,n=8)=>Math.round(a*n)/n,lerp=(a,b,t)=>a+(b-a)*t,fr
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>{const x=hex(a),y=hex(b);return'#'+x.map((w,i)=>Math.round(lerp(w,y[i],cl(t))).toString(16).padStart(2,'0')).join('')};
 /* примитивы */
 const E=(p,s,c,l,al=1)=>S(p[0],p[1],p[2],1,c,l,s,al),P=(p,r,c,l,al=1)=>S(p[0],p[1],p[2],r,c,l,0,al),tag=(x,y,z,l)=>S(x,y,z,.1,W,l);
-const flow=(path,n,c,r=3,sp=.2,l,spread=0)=>{for(let i=0;i<n;i++){const p=at(path,fr(i/n+q*sp));P(spread?[p[0],p[1]+(rnd(i)-.5)*spread,p[2]+(rnd(i+7)-.5)*spread]:p,r,c,i?0:l)}};
-const rbcs=(path,n,sp,spread,r=7,c=R,l)=>{const rr=Math.round(r*2)/2;for(let i=0;i<n;i++){const p=at(path,fr(i/n+q*sp));rbc([p[0],p[1]+(rnd(i)-.5)*spread,p[2]+(rnd(i+5)-.5)*spread],rr*1.12,c,i?0:l,tumble(i))}};
+const flow=(path,n,c,r=3,sp=.2,l,spread=0)=>{for(let i=0;i<n;i++){const p=at(path,fr(i/n+q*sp));P(spread?[p[0],p[1]+(rnd(i)-.5)*spread,p[2]+(rnd(i+7)-.5)*spread]:p,r,c,0)}/* подпись стоит на пути, а не летит вместе с частицей */if(l)tag(...at(path,.55),l)};
+const rbcs=(path,n,sp,spread,r=7,c=R,l)=>{const rr=Math.round(r*2)/2;for(let i=0;i<n;i++){const p=at(path,fr(i/n+q*sp));rbc([p[0],p[1]+(rnd(i)-.5)*spread,p[2]+(rnd(i+5)-.5)*spread],rr*1.12,c,0,tumble(i))}if(l)tag(...at(path,.55),l)};
 /* двояковогнутый эритроцит */
-const rbcMesh=R0=>{const N=10,M_=22,pr=[],pos=[],ix=[],h=r=>R0*.5*Math.sqrt(Math.max(0,1-r*r))*(.32+1.9*r*r-1.2*r*r*r*r);for(let i=0;i<=N;i++){const r=Math.sin(i/N*1.5708);pr.push([r*R0,h(r)])}for(let i=N-1;i>=0;i--){const r=Math.sin(i/N*1.5708);pr.push([r*R0,-h(r)])}
+const rbcMesh=R0=>{const N=7,M_=14,pr=[],pos=[],ix=[],h=r=>R0*.5*Math.sqrt(Math.max(0,1-r*r))*(.32+1.9*r*r-1.2*r*r*r*r);for(let i=0;i<=N;i++){const r=Math.sin(i/N*1.5708);pr.push([r*R0,h(r)])}for(let i=N-1;i>=0;i--){const r=Math.sin(i/N*1.5708);pr.push([r*R0,-h(r)])}
  const n=pr.length;for(let j=0;j<=M_;j++){const f=j/M_*6.2832;for(const[r,z]of pr)pos.push(r*Math.cos(f),r*Math.sin(f),z)}for(let j=0;j<M_;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+n;ix.push(a,a+1,b,a+1,b+1,b)}return[pos,ix]};
 const rbc=(p,r,c,l,J,al=1)=>X.A().push({mesh:'rbc'+r,build:()=>rbcMesh(r),c,l,p,o:p,piv:p,J,al});
 const tumble=i=>{const a=rnd(i+71)*2.2-1.1+Math.sin(q*1.3+i)*.35,b=rnd(i+83)*2.4-1.2+Math.cos(q*1.1+i*2)*.35,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);return[cb,0,-sb,sa*sb,ca,sa*cb,ca*sb,-sa,ca*cb]};
@@ -366,8 +366,10 @@ sc('fract',()=>{const br=k===1?ss(cl(u*2.2)):0,off=k===1?br*15:0,half=(s,dy)=>{c
  tag(-90,0,20,'диафиз');if(k===0)E([0,0,0],[30,8,8],marrow,'костный мозг внутри',.9)},1,.15);
 sc('osteop',()=>{const w=st(v,8),NX=6,NY=7,pt=(i,j,z)=>[(i-(NX-1)/2)*24+(rnd(i*7+j*13+z)-.5)*11,(j-(NY-1)/2)*30+(rnd(i*11+j*3+z+5)-.5)*13,(z-.5)*34+(rnd(i+j*5+z)-.5)*10],rr=Math.round((4.6-2.9*w)*10)/10,broken=k===2;
  const shift=(p)=>broken&&p[1]>6+p[0]*.25?[p[0]+9,p[1]-12,p[2]]:p;
- for(let i=0;i<NX;i++)for(let j=0;j<NY;j++)for(let z=0;z<2;z++){const h=i*97+j*31+z*7,a=shift(pt(i,j,z));P(a,rr*1.25,BN,!i&&j===3&&!z?'костные перекладины':0);
-   for(const[di,dj,dz,m]of[[1,0,0,1],[0,1,0,2],[0,0,1,3]]){if(i+di>=NX||j+dj>=NY||z+dz>=2)continue;if(rnd(h+m*101)<w*.5)continue;const b=shift(pt(i+di,j+dj,z+dz));if(Math.abs(a[1]-b[1])>40)continue;T([a,b],rr,BN,0)}}
+ for(let i=0;i<NX;i++)for(let j=0;j<NY;j++)for(let z=0;z<2;z++){const h=i*97+j*31+z*7,a=shift(pt(i,j,z));P(a,rr*(1.15+rnd(h+7)*.6),BN,!i&&j===3&&!z?'костные перекладины':0);
+   for(const[di,dj,dz,m]of[[1,0,0,1],[0,1,0,2],[0,0,1,3]]){if(i+di>=NX||j+dj>=NY||z+dz>=2)continue;if(rnd(h+m*101)<w*.5)continue;const b=shift(pt(i+di,j+dj,z+dz));if(Math.abs(a[1]-b[1])>40)continue;const bend=7*(rnd(h+m*13)-.5)*2,md=[(a[0]+b[0])/2+(di?0:bend),(a[1]+b[1])/2+(di?bend:bend*.4),(a[2]+b[2])/2+bend*.6],th=rr*(.8+rnd(h+m*31)*.5);Lf([a,md,b],[th*1.35,th*.72,th*1.35].map(x=>Math.round(x*4)/4),BN,0)}
+    /* косые перемычки */
+    if(i+1<NX&&j+1<NY&&!z&&rnd(h+555)<.42-w*.4){const a2=shift(pt(i,j,z)),b2=shift(pt(i+1,j+1,1));if(Math.abs(a2[1]-b2[1])<50)T([a2,[(a2[0]+b2[0])/2+4,(a2[1]+b2[1])/2-3,(a2[2]+b2[2])/2],b2],rr*.6,BN,0)}}
  for(const s of[-1,1])Lf([[s*82,116,0],[s*74,60,0],[s*70,0,0],[s*76,-60,0],[s*88,-118,0]],[8,7,6,7,9].map(x=>Math.round((x*(1-.55*w)+1)*2)/2),'#d8c8a0',s<0?(w>.4?'тонкая плотная стенка':'плотная стенка кости'):0,.92);
  if(broken)T([[-74,-14,24],[-44,4,24],[-20,-8,26],[6,14,26],[30,2,24],[74,30,24]],3,'#e8453a','перелом');
  if(k===1)flow([[0,0,30],[70,40,40],[140,90,30]],8,'#e8913a',4,.25,'кальций уходит');if(k===3)flow([[-150,100,40],[-90,40,40],[-30,0,30]],10,'#7fd4ff',4.4,.25,'кальций, витамин D, движение');osteopWhere()},1,.25);
@@ -470,8 +472,8 @@ sc('burn',()=>{const d=k,hit=ss(cl(u*2.2)),lvl=(layer)=>d>=layer?(d===layer?hit:
  if(d===3&&u>.4)for(let i=0;i<10;i++){const x=(rnd(i)-.5)*120;E([x,42+rnd(i+3)*4,(rnd(i+6)-.5)*56],[8,3.4,7],'#241814',i?0:'струп: ткань погибла')}
  if(k===1||k===2)flow([[-150,120,30],[-90,80,40],[-40,46,30]],6,'#8fe3ff',4,.35,'прохладная вода 20 минут')},1.02,.3);
 sc('co',()=>{const cells=[[-78,38,0],[18,54,-10],[-26,-50,8],[76,-34,0]],w=st(v,8);
- cells.forEach((c,n)=>{const b=Math.sin(q*1.3+n*2)*4,p=[c[0],c[1]+b,c[2]];E(p,[46,46,17],'#c8433f',n===0?'эритроцит':0,.34);torus(p,40,9,'#c8433f',0,2,.45);
-  [[-19,18],[19,18],[-19,-18],[19,-18]].forEach(([dx,dy],m)=>{const co=rnd(n*4+m+2)<v*.93,h=[p[0]+dx,p[1]+dy,p[2]+12];torus(h,9.5,3,'#8a2a30',!n&&!m?'гем с железом':0,2);
+ cells.forEach((c,n)=>{const b=Math.sin(q*1.3+n*2)*4,p=[c[0],c[1]+b,c[2]];rbc(p,50,'#c8433f',n===0?'эритроцит':0,rx(1.5708),.46);
+  [[-19,18],[19,18],[-19,-18],[19,-18]].forEach(([dx,dy],m)=>{const co=rnd(n*4+m+2)<v*.93,h=[p[0]+dx,p[1]+dy,p[2]+17];torus(h,9.5,3,'#8a2a30',!n&&!m?'гем с железом':0,2);
    if(co){P([h[0]-4,h[1],h[2]+4],7,'#4a4a52',n===0&&m<2?'CO занял место':0);P([h[0]+6,h[1]+2,h[2]+4],6,'#d9484a')}else{P([h[0]-4,h[1],h[2]+4],6.5,'#4fd0ff',n===1&&!m?'кислород O₂':0);P([h[0]+5,h[1]+2,h[2]+4],6.5,'#4fd0ff')}})});
  if(k===1||k===2)for(let i=0;i<14;i++){const t=fr(q*.22+rnd(i)),p=at([[-175,(rnd(i+3)-.5)*220,30],[-60+rnd(i+5)*160,(rnd(i+7)-.5)*130,30]],t);P(p,6,'#4a4a52',i?0:'угарный газ CO');P([p[0]+8,p[1]+3,p[2]],5,'#d9484a')}
  if(k===3){for(let i=0;i<16;i++){const t=fr(q*.35+rnd(i)),p=at([[175,(rnd(i+3)-.5)*220,40],[(rnd(i+5)-.5)*150,(rnd(i+7)-.5)*130,34]],t);P(p,5,'#4fd0ff',i?0:'100 % кислород');P([p[0]+7,p[1]+2,p[2]],5,'#4fd0ff')}}},1.05,.15);
@@ -593,10 +595,13 @@ sc('bonel',()=>{if(k===0||k===3){const hard=k===3?step(0,.7):0;
    Lf([[-48,70,0],[-48,0,0],[-48,-70,0]],[11,11,11],'#f0cf6a','костный мозг',.9);
    for(let i=0;i<58;i++){const up=i%2,cx=-57+(rnd(i)-.5)*46,cy=(up?104:-112)+(rnd(i+3)-.5)*36,cz=(rnd(i+7)-.5)*34,a=rnd(i+9)*6.28;T([[cx-Math.cos(a)*9,cy-Math.sin(a)*9,cz],[cx+Math.cos(a)*9,cy+Math.sin(a)*9,cz]],1.6+1.5*st(hard,6),'#d8c498',i===1?'губчатое вещество':0)}
    if(k===0){for(const[x,z,h]of[[42,0,96],[78,-6,108],[114,0,90],[60,22,70],[96,22,64]])osteon(x,-66,z,h,x===42?'остеон':0);tag(78,48,-6,'плотное вещество крупным планом');T([[-26,0,10],[24,-6,10]],1.2,Yc,0)}
-   else{for(const x of[-72,-48,-24])arr([x,160-12*beat(3),24],[x,134-12*beat(3),24],Yc,x===-48?'нагрузка':0,3);for(let i=0;i<7;i++){const x=20+i*19,h=40+st(hard,8)*(34+rnd(i)*30);Lf([[x,-70,0],[x,-70+h/2,0],[x,-70+h,0]],[6+3*st(hard,8),6+3*st(hard,8),6+3*st(hard,8)],mix('#d8c498','#f4ead0',hard),i===3?'перекладины толще и прочнее':0)}}}
+   else{for(const x of[-72,-48,-24])arr([x,160-12*beat(3),24],[x,134-12*beat(3),24],Yc,x===-48?'нагрузка':0,3);for(let i=0;i<7;i++){const x=20+i*19,h=40+st(hard,8)*(34+rnd(i)*30);Lf([[x,-70,0],[x,-70+h/2,0],[x,-70+h,0]],[9+3*st(hard,8),4.5+3*st(hard,8),9+3*st(hard,8)],mix('#d8c498','#f4ead0',hard),i===3?'перекладины толще и прочнее':0);if(i){const y_=-70+h*(.3+rnd(i+4)*.4);T([[x-19,y_-8,0],[x-10,y_+2,4],[x,y_,0]],2.4+st(hard,8),mix('#d8c498','#f4ead0',hard),0)}}}}
  else{const dig=k===1?step(.05,.85):1,fill=k===2?step(.1,.6):0,hard=k===2?step(.6,.95):0,D_=st(dig,10)*46*(1-st(fill,10));
-   for(let i=0;i<23;i++){const x=(i-11)*12.6,d=Math.abs(x)<64?D_*(1-(x/64)**2):0,h=86-d;for(const z of[-20,0,20])E([x,-104+h/2,z],[6,h/2,9],'#d8c8a4',i===1&&z===20?'костная ткань':0)}
-   if(fill>0)for(let i=0;i<23;i++){const x=(i-11)*12.6;if(Math.abs(x)>=58)continue;const full=46*(1-(x/64)**2),h=full*st(fill,10);for(const z of[-19,1,21])E([x,-18-full+h/2,z],[6.4,h/2,9.4],mix('#7fd4c8','#f4ead0',hard),i===11&&z===21?(hard>.5?'минерализация':'новый матрикс'):0)}
+   const xs=[...Array(49).keys()].map(i=>-138+i*276/48),pit=(x,d)=>Math.abs(x)<64?d*(1-(x/64)**2):0,top=x=>-18-pit(x,D_)+Math.sin(x*.19)*1.6;
+   mk('bsl'+D_.toFixed(2),()=>extrude([...xs.map(x=>[x,-106+Math.sin(x*.07)*3]),...[...xs].reverse().map(x=>[x,top(x)])],-24,18),'#d8c8a4','костная ткань',[104,-62,20]);
+   for(let n=0;n<5;n++){const y0=-31-n*15;T(xs.filter((x,i)=>i%3===0).map(x=>[x,Math.min(y0+Math.sin(x*.05+n)*3,top(x)-5-n*3),19]),1.5,'#b39a70',n===2?'костные пластинки':0)}
+   for(let i=0;i<26;i++){const x=-128+rnd(i*3)*256,y=-38-rnd(i*3+1)*60;if(y>top(x)-7)continue;E([x,y,19],[4.6,2.2,2],'#7a5a8a',i===5?'остеоциты':0);for(const s_ of[-1,1])T([[x+s_*3,y,20],[x+s_*9,y+s_*(rnd(i+9)-.5)*9,20]],.5,'#7a5a8a',0)}
+   if(fill>0){const fd=st(fill,10);mk('bfl'+fd+':'+hard.toFixed(1),()=>{const a=-64,xs2=[...Array(33).keys()].map(i=>a+i*4);return extrude([...xs2.map(x=>[x,-18-pit(x,46)]),...[...xs2].reverse().map(x=>[x,-18-pit(x,46*(1-fd))+.6])],-23,19.5)},mix('#7fd4c8','#f4ead0',hard),hard>.5?'минерализация':'новый матрикс',[0,-40,21])}
    for(let i=0;i<8;i++){const x=-124+i*36+(i>3?14:0);if(Math.abs(x)>66)E([x,-12,6],[15,6,12],'#8ab8c8',i===0?'клетки выстилки':0,.9)}
    if(k===1){const y=-D_+10,x=Math.sin(q*1.3)*9;E([x,y,10],[36,21,24],'#c060a0','остеокласт',.82);for(const d of[[-14,4,18],[2,9,20],[16,2,18]])P(add([x,y,10],d),6,'#6a2060',0);for(let i=0;i<5;i++)T([[x-24+i*12,y-16,26],[x-24+i*12+Math.sin(q*7+i)*2,y-25,26]],2.2,'#c060a0',0);
      for(let i=0;i<14;i++){const t=fr(q*.3+i/14);P([x-44+rnd(i)*88+(rnd(i+3)-.5)*t*60,y-18+t*100,30],2.8,'#fff3a0',i===0?'растворённый кальций':0)}}
@@ -920,12 +925,18 @@ const noseSolid=()=>{
  T([[-52,40,6],[-20,43,6],[14,39,6]],4.5,'#f0b834','обонятельный эпителий')};
 
 /* ===== кожа: блок в разрезе ===== */
+/* неровное тело вращения: мозоль, наплывы кости */
+const lumpy=(key,prof,wob,seed,c,l,al=1,p)=>mk('lm'+key,()=>{const NY=28,NA=34,pos=[],ix=[],n=prof.length-1;for(let i=0;i<=NY;i++){const t=i/NY*n,j=Math.min(n-1,Math.floor(t)),f=t-j,y=lerp(prof[j][0],prof[j+1][0],f),r=lerp(prof[j][1],prof[j+1][1],f);for(let a=0;a<=NA;a++){const g=a/NA*6.2832,m=1+wob*(Math.sin(g*3+y*.11+seed)*Math.sin(y*.17+g*2+seed*2)+.55*Math.sin(g*5-y*.23+seed*3)*Math.sin(y*.29+seed))*Math.sin(Math.PI*(.08+.84*i/NY));pos.push(Math.cos(g)*r*m,y,Math.sin(g)*r*m)}}
+ for(let i=0;i<NY;i++)for(let a=0;a<NA;a++){const q_=i*(NA+1)+a,b=q_+NA+1;ix.push(q_,b,q_+1,b,b+1,q_+1)}return[pos,ix]},c,l,p||[prof[prof.length>>1][1],0,6],al);
+/* жировые дольки: плотные неровные комки разного размера */
+const fatLobes=(x0,x1,y0,y1,z,tone,l)=>{const cols=Math.round((x1-x0)/19),rows=Math.max(1,Math.round((y0-y1)/13));for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=i+j*cols,x=x0+(i+.5+(j%2)*.45-.2)*(x1-x0)/cols+(rnd(n+3)-.5)*6,y=y0-(j+.5)*(y0-y1)/rows+(rnd(n+9)-.5)*5,rr=Math.round(8+rnd(n+17)*4),v_=n%4;if(x>x1-6)continue;
+  mk('fat'+rr+':'+v_,()=>{const[p,ix]=blobMesh(rr,.07,v_*1.7+1);for(let k_=0;k_<p.length;k_+=3)p[k_+1]*=.78;return[p,ix]},tone(x,n),n===1?l:0,[x,y,z],1,{o:[x,y,z+(rnd(n+23)-.5)*6],piv:[x,y,z]})}};
 const skinSolid=(o={})=>{const dent=st(Math.min(1,(o.dent||0)/18),8)*18,dx=o.dx||0,surf=x=>62-dent*Math.exp(-(((x-dx)/30)**2)),N_=48,xs=[...Array(N_+1).keys()].map(i=>-118+i*236/N_);
  const layer=(id,top,bot,z1,c,l,al)=>mk('sk'+id+dent+':'+dx,()=>extrude([...xs.map(x=>[x,bot(x)]),...[...xs].reverse().map(x=>[x,top(x)])],-34,z1),c,l,[-96,(top(-96)+bot(-96))/2,z1],al);
  const rel=x=>surf(x),wave=x=>surf(x)-17-Math.sin(x*.16)*4.5,base=x=>-40+Math.sin(x*.05)*3;
  layer('h',rel,x=>surf(x)-5,21,'#d9a07c','роговой слой',1);layer('e',x=>surf(x)-5,wave,20,'#f0bfa0','эпидермис',1);
  layer('d',wave,base,15,'#c4707a',o.noDerm?0:'дерма',1);layer('f',base,()=>-86,13,'#b8894a','',1);
- for(let i=0;i<34;i++){const x=-108+(i%12)*19+((i/12|0)%2)*9,y=-48-(i/12|0)*14;E([x,y,14],[10.5,8,6],i%2?'#f4d878':'#ecc862',i===1?'жировая клетчатка':0)}
+ fatLobes(-116,116,-42,-84,11,(x,n)=>n%3===0?'#f4d878':n%3===1?'#ecc862':'#e8bc58','жировая клетчатка');
  return surf};
 
 /* ===== настоящие кости и мышцы из атласа ===== */
@@ -998,6 +1009,8 @@ const rrect=(w,h,r)=>{const out=[];for(const[cx,cy,a0]of[[w-r,h-r,0],[-w+r,h-r,1
 /* ===== коленный рефлекс: настоящие таз, позвоночник, нога; сидя ===== */
 const QUAD=/^(rectus_femoris|vastus_(lateralis|medialis|intermedius))_r$/,HAM=/^(long_head_of_biceps_femoris|short_head_of_biceps_femoris|semitendinosus|semimembranosus)_r$/,
  LUMB=/_lumbar_vertebra$|intervertebral_disk_of_.*lumbar/,FOOT=/(talus|calcaneus|navicular_bone_of_foot|cuboid_bone|cuneiform_bone|metatarsal_bone|_toe)_r$/;
+/* после первого этапа оставляем только подписи, нужные сейчас */
+const quiet=re=>{for(const it of X.A())if(it.l&&re.test(it.l))it.l=0};
 sc('reflex',()=>{const fe=X.bbox('scheletro',/^femur_r$/),ti=X.bbox('scheletro',/^tibia_r$/),pa=X.bbox('scheletro',/^patella_r$/),l3=X.bbox('scheletro',/^third_lumbar_vertebra$/),qd=X.bbox('muscoli',QUAD);if(!fe||!ti||!pa||!l3||!qd)return loading();
  const hip=[fe.mid[0],fe.hi[1]-fe.size[1]*.05,fe.mid[2]],knee=[ti.mid[0],ti.hi[1],ti.mid[2]],s=112/(hip[1]-knee[1]),H={a:hip,s},K={a:knee,s},H0=[0,16,-52];
  const Rt=rx(-1.5708),K2=plus(H0,ap(Rt,W3(H,knee)));
@@ -1036,8 +1049,7 @@ sc('reflex',()=>{const fe=X.bbox('scheletro',/^femur_r$/),ti=X.bbox('scheletro',
  E(Lw(-16,-10,10),[4,4,4],'#7a7ad8',k>=2?'вставочный нейрон тормозит':0);T(inh,1.3,'#7a7ad8',0,.9);
  T([Lw(-10,-37,0),plus(cord,[0,3,0])],1,'#8fa89d',0,.6);E(cord,[5,5,5],k===2?'#fff3a0':'#d9d0b8',0);
  if(k===2){run(inS,'#e8f6ff',1);const t=fr(q*.8);if(u>.45){run(outM,'#fff0c8',.8);P(at(inh,t),3,'#c0c0ff',0)}P(Lw(18,-12),9+2*Math.sin(q*10),'#fff3a0',0,.4)}
- if(k===4)arr(plus(K2,[0,-78,30]),plus(K2,[0,-60,70]),Yc,'голень разгибается')},.94,1.15);
-
+ if(k===4)arr(plus(K2,[0,-78,30]),plus(K2,[0,-60,70]),Yc,'голень разгибается');if(k>0)quiet(/^(таз|поясничные позвонки|бедренная кость|большеберцовая кость|надколенник|связка надколенника)$/)},.94,1.15);
 /* ===== свёртывание крови: сосуд в разрезе ===== */
 const L0=46,squeeze=(x,s)=>1-.17*s*Math.exp(-((x/46)**2));
 const coatSeg=(id,x0,x1,d0,d1,sq,c,l,p,from=Math.PI,to=2*Math.PI,bump=0)=>mk('cs'+id,()=>{const o=[],i=[],n=Math.max(8,Math.round((x1-x0)/4));for(let j=0;j<=n;j++){const x=x0+(x1-x0)*j/n,r=L0*squeeze(x,sq);o.push([x,r+d1+(bump?Math.sin(x*.55)*bump:0)]);i.push([x,r+d0])}return shell(o,i,from,to)},c,l,p);
@@ -1046,18 +1058,24 @@ const vesselCut=(sq,open,lbl=1)=>{const s=st(sq,8),parts=open?[[-150,-24,Math.PI
  if(lbl){tag(-112,-L0-9,0,'мышечный слой');tag(96,L0+18,-6,'наружная оболочка')}
  /* клетки эндотелия на внутренней стенке */
  for(let i=0;i<64;i++){const x=-138+(i%16)*18.4+((i/16|0)%2)*9,f=Math.PI+.42+(i/16|0)*.76;if(open&&Math.abs(x)<30&&f<Math.PI+.7)continue;const r=L0*squeeze(x,s)-.6;E([x,r*Math.cos(f),r*Math.sin(f)],[8.4,f>4&&f<5.4?2.2:5,f>4&&f<5.4?5:2.2],i%2?'#f7cac0':'#eeb6ae',lbl&&i===19?'эндотелий':0)}};
+/* активированный тромбоцит: комок с тонкими отростками */
+const platelet=seed=>{const NU=14,NV=20,pos=[],ix=[],dirs=[...Array(6).keys()].map(i=>{const a=rnd(i*3+seed*17)*6.283,z=rnd(i*5+seed*29)*2-1,h=Math.sqrt(1-z*z);return[h*Math.cos(a),z,h*Math.sin(a)]});
+ for(let i=0;i<=NU;i++){const a=i/NU*Math.PI;for(let j=0;j<=NV;j++){const b=j/NV*6.2832,d=[Math.sin(a)*Math.cos(b),Math.cos(a),-Math.sin(a)*Math.sin(b)],sp=Math.max(...dirs.map(v=>Math.max(0,d[0]*v[0]+d[1]*v[1]+d[2]*v[2])**26)),r=4.4+5.4*sp;pos.push(d[0]*r,d[1]*r,d[2]*r)}}
+ for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;ix.push(a,b,a+1,b,b+1,a+1)}return[pos,ix]};
 const WBC=(p,r,l)=>{E(p,[r,r,r],'#eef0f6',l,.6);E(plus(p,[-2,2,1]),[r*.45,r*.4,r*.4],'#8a6ac0',0);E(plus(p,[3,-3,1]),[r*.34,r*.34,r*.34],'#8a6ac0',0)};
 sc('clot',()=>{const sq=k===0?0:k===1?ss(cl(u*2)):k===2?1:k===3?.75:.75*(1-ss(u)),open=k>=1&&(k<4||u<.55);vesselCut(sq,open);
  const sp=k===0?.13:k===4?.08+.05*u:.06,lum=L0*squeeze(0,sq);
- for(let i=0;i<26;i++){const t=fr(q*sp*(.8+rnd(i)*.4)+i/26),x=-160+t*320,m=L0*squeeze(x,sq)-12,a=rnd(i+3)*6.283,r=Math.sqrt(rnd(i+9))*m,y=Math.cos(a)*r,z=Math.sin(a)*r*.75-4;rbc([x,y,z],8.5,'#d8423f',i===4?'эритроциты':0,tumble(i))}
- for(let i=0;i<14;i++){const x=-160+fr(q*sp*.55+i/14)*320,m=L0*squeeze(x,sq)-6,a=rnd(i+40)*6.283;rbc([x,Math.cos(a)*m,Math.sin(a)*m*.8],3.6,'#f5dc9a',i===2?'тромбоциты':0,tumble(i+40))}
- WBC([-160+fr(q*sp*.35+.2)*320,lum*.45,-8],10,'лейкоцит');
+ for(let i=0;i<26;i++){const t=fr(q*sp*(.8+rnd(i)*.4)+i/26),x=-160+t*320,m=L0*squeeze(x,sq)-12,a=rnd(i+3)*6.283,r=Math.sqrt(rnd(i+9))*m,y=Math.cos(a)*r,z=Math.sin(a)*r*.75-4;rbc([x,y,z],8.5,'#d8423f',0,tumble(i))}
+ rbc([-96,13+Math.sin(q*1.4)*2,14],9.5,'#d8423f','эритроциты',tumble(3));
+ for(let i=0;i<14;i++){const x=-160+fr(q*sp*.55+i/14)*320,m=L0*squeeze(x,sq)-6,a=rnd(i+40)*6.283;rbc([x,Math.cos(a)*m,Math.sin(a)*m*.8],3.6,'#f5dc9a',0,tumble(i+40))}
+ rbc([-52,-20+Math.sin(q*1.7+2)*2,16],4.4,'#f5dc9a','тромбоциты',tumble(40));
+ WBC([92+Math.sin(q*.7)*5,lum*.4+Math.cos(q*.9)*2,6],10,'лейкоцит');
  const wy=-lum,leak=k===1?1:k===2?1-ss(cl(u*1.4)):0;
  if(leak>.05)for(let i=0;i<Math.round(14*leak);i++){const t=fr(q*.45+i/14),sx=(rnd(i)-.5)*30;rbc([sx*(1+t*1.6),wy-4-t*t*86,-12+(rnd(i+5)-.5)*22+t*18],7,'#c9302f',i===1?'кровотечение':0,tumble(i+9))}
  if(open&&k<4)for(let i=0;i<9;i++){const x=-22+i*5.5,z=-6-rnd(i)*22,y=-L0*squeeze(x,sq)-6-rnd(i+4)*6;T([[x-9,y+Math.sin(i)*3,z+8],[x,y-3,z-2],[x+10,y+2+Math.cos(i)*3,z+4]],1.1,'#f2d46a',i===3&&k===1?'коллаген открыт':0)}
  /* тромбоцитарная пробка */
  const n=k===2?Math.round(ss(cl(u*1.25))*38):k===3?38:k===4?Math.round(38*(1-ss(cl((u-.3)/.7)))):0;
- for(let i=0;i<n;i++){const layer=i/38,x=(rnd(i+2)-.5)*(52-layer*16),p=[x,-L0*squeeze(x,sq)-6+layer*24+(rnd(i+8)-.5)*7,-4-rnd(i+13)*30];P(p,4.6,'#f4dc9c',i===20&&k===2?'активированные тромбоциты':0);for(let j=0;j<4;j++){const a=rnd(i*5+j)*6.283,b=rnd(i*7+j)*3.14;T([p,plus(p,[Math.sin(b)*Math.cos(a)*9,Math.cos(b)*9,Math.sin(b)*Math.sin(a)*9])],.9,'#f4dc9c',0)}}
+ for(let i=0;i<n;i++){const layer=i/38,x=(rnd(i+2)-.5)*(52-layer*16),p=[x,-L0*squeeze(x,sq)-6+layer*24+(rnd(i+8)-.5)*7,-4-rnd(i+13)*30];mk('plt'+i%3,()=>platelet(i%3),'#f4dc9c',i===20&&k===2?'активированные тромбоциты':0,p,1,{o:p,piv:p,J:tumble(i)})}
  if(k===2&&u<.8)flow([[-120,10,0],[-60,-8,-6],[-14,wy+14,-10]],8,'#f5dc9a',3.4,.28,'новые тромбоциты',12);
  /* фибрин */
  const fib=k===3?ss(cl(u*1.5)):k===4?1-ss(cl(u*1.15)):0;
@@ -1419,13 +1437,13 @@ sc('ana',()=>{const skin='#d9a58c',limb=(pts,r,l,al=1)=>Lf(pts,r,skin,l,al,.85);
   for(let i=0;i<9;i++){const p=[-112+(i%3)*14,-10+((i/3)|0)*16,10];E(p,[5+2*Math.sin(q*3+i),5,3],'#ff7a70',i===4?'крапивница':0,.9)}return}
  if(k===1){const F=frame([['scheletro',/^femur_r$/]],236);if(!F)return;og(F,'scheletro',/^femur_r$/,BONE,'бедренная кость',1,{},[.5,.3,.9]);og(F,'scheletro',/^hip_bone_r$/,'#d8d0b8','',.5);og(F,'muscoli',/^vastus_lateralis_r$/,'#d8605a','наружная мышца бедра',.82,{},[.1,.55,.7]);og(F,'muscoli',/^(rectus_femoris|vastus_medialis|vastus_intermedius)_r$/,'#b05a54','',.4);
   const m=pt(F,'muscoli',/^vastus_lateralis_r$/,.12,.52,.6),t=Math.min(1,u*2.2),d=plus(m,[-(1-t)*46-4,0,8]);T([plus(d,[-64,16,8]),plus(d,[-10,2,1])],11,'#f0c020','автоинъектор адреналина');T([plus(d,[-72,18,9]),plus(d,[-64,16,8])],11.4,'#2a5a9a',0);T([plus(d,[-10,2,1]),plus(d,[2,-1,0])],1.6,'#cfd8dc','игла');if(t>=1){torus(m,14+fr(q)*14,1.6,'#ffd166','в мышцу, 10 секунд',0,1-fr(q));flow([m,plus(m,[14,40,8]),plus(m,[30,110,0])],7,'#ffd166',3.4,.3,'адреналин в кровь')}return}
- if(k===2){phone([0,4,0],'103 или 112');for(let i=0;i<3;i++){const t=fr(q*.8+i/3),r=18+t*34,arc=[];for(let j=-4;j<=4;j++){const a=1.5708+j*.2;arc.push([Math.cos(a)*r,42+Math.sin(a)*r,6])}T(arc,2,'#7ee0b4',i?0:'звонить сразу',.95*(1-t))}tag(0,-52,10,'назвать: анафилаксия');return}
- if(k===3||k===4){const lift=k===3?ss(cl(u*2)):1;T([[-140,-62,-10],[140,-62,-10]],5,'#4a6a5a','',.9);
+ if(k===2){phone([78,62,0],'103 или 112');for(let i=0;i<3;i++){const t=fr(q*.8+i/3),r=18+t*34,arc=[];for(let j=-4;j<=4;j++){const a=1.5708+j*.2;arc.push([78+Math.cos(a)*r,100+Math.sin(a)*r,6])}T(arc,2,'#7ee0b4',i?0:'звонить сразу',.95*(1-t))}tag(78,8,10,'назвать: анафилаксия')}
+ if(k>=2){const lift=k===3?ss(cl(u*2)):1;T([[-140,-62,-10],[140,-62,-10]],5,'#4a6a5a','',.9);
   E([-98,-38,0],[21,21,20],skin,'голова');E([-92,-24,8],[6,3,4],'#7a4a3a',0);limb([[-76,-42,0],[-48,-40,0],[-10,-44,0],[18,-46,0]],[10,21,18,16],'лёжа на спине');
   for(const z of[-11,11]){const hip=[16,-46,z],kn=[lerp(70,62,lift),lerp(-50,-10,lift),z],ft=[lerp(124,104,lift),lerp(-52,18,lift),z];limb([hip,kn],[13,10],z>0?'ноги приподняты':0);limb([kn,ft],[10,6],0);E(plus(ft,[6,4,0]),[6,10,6],skin,0)}
   for(const z of[-24,24])limb([[-60,-42,z*.7],[-26,-52,z],[14,-54,z]],[7,6,4.5],0);
   if(k===3){T([[86,-58,0],[118,-58,0]],10,'#7a8f88','опора под ногами');T([[102,-58,0],[102,lerp(-58,2,lift),0]],7,'#7a8f88',0);arr([138,-44,0],[138,10,0],Yc,'кровь к сердцу и мозгу');flow([[96,6,20],[20,-40,22],[-48,-34,24]],9,'#ff8a80',3.4,.3)}
-  else{T([[102,-58,0],[102,2,0]],7,'#7a8f88',0);const C=[-18,62,0];torus(C,36,4,'#d8e0e4','5 минут',2);const a=1.5708-u*6.283;T([C,plus(C,[Math.cos(a)*28,Math.sin(a)*28,2])],2.6,'#ffd166',0);T([C,plus(C,[0,18,2])],3,'#d8e0e4',0);
+  else if(k===4){T([[102,-58,0],[102,2,0]],7,'#7a8f88',0);const C=[-18,62,0];torus(C,36,4,'#d8e0e4','5 минут',2);const a=1.5708-u*6.283;T([C,plus(C,[Math.cos(a)*28,Math.sin(a)*28,2])],2.6,'#ffd166',0);T([C,plus(C,[0,18,2])],3,'#d8e0e4',0);
    const t=cl((u-.45)*3),d=[38,-20+(1-t)*44,16];T([plus(d,[24,40,0]),plus(d,[4,6,0])],8,'#f0c020',u>.45?'вторая доза в бедро':'вторая доза наготове');T([plus(d,[4,6,0]),d],1.4,'#cfd8dc',0)}}},1.02,.2);
 
 /* ===== настоящие кости из атласа с деформацией, срезом и переносом ===== */
@@ -1448,16 +1466,16 @@ sc('fract',()=>{const T_=X.bbox('scheletro',/^tibia_r$/),Fb=X.bbox('scheletro',/
  if(k===0){E([0,0,0],[6,46,6],'#d9a03c','костный мозг внутри',.9);const rr=19;for(const y of[-30,0,30])torus([0,y,0],rr,1.1,'#e8b0a0',y===30?'надкостница с сосудами':0,1,.8)}
  if(k===1){cloud(Math.round(8+br*30),[3,2,2],[24,24,24],'#8e1a22',4,'гематома');for(let i=0;i<4;i++)T([[i*5-8,i*3-5,13],[i*5-5,i*3-12,17]],2,BONE,i===2?'осколки':0);
   if(u>.45){const g=ss(cl((u-.45)/.3));Lf([[0,-92,0],[2,-46,0],[5,0,0],[2,46,0],[0,92,0]],[24,27,32,29,25],'#eef3f5','гипс: покой',.2*g,.9);for(let y=-78;y<=78;y+=26)torus([2,y,0],y?27:31,1.2,'#f6fafc',0,1,.55*g)}}
- if(k===2){const g=ss(u),c=mix('#8fd0e0','#e0d8b8',g);Lf([[0,-48,0],[0,-24,0],[0,0,0],[0,24,0],[0,48,0]],[13,22,30,21,13],c,g<.5?'мягкая мозоль: хрящ':'костная мозоль',.7);
+ if(k===2){const g=ss(u),g8=st(g,8),c=mix('#8fd0e0','#e0d8b8',g8);lumpy('call'+g8,[[-54,12],[-34,19],[-14,28],[2,31],[18,26],[38,19],[56,12]],.16,2,c,g<.5?'мягкая мозоль: хрящ':'костная мозоль',.74);
   for(const a of[0,2.1,4.2])flow([[Math.cos(a)*19,70,Math.sin(a)*19],[Math.cos(a)*32,16,Math.sin(a)*32],[0,0,12]],5,R,2.6,.22,a===0?'новые сосуды':0);
   for(let i=0;i<16;i++){const a=rnd(i)*6.283+q*.3,y=(rnd(i+4)-.5)*50;P([Math.cos(a)*24,y,Math.sin(a)*24],3.2,g<.5?'#9fe0c0':'#f0c060',i?0:g<.5?'клетки хряща':'остеобласты строят кость')}}
- if(k===3){const g=ss(u),b=lerp(27,14,g);Lf([[0,-40,0],[0,-20,0],[0,0,0],[0,20,0],[0,40,0]],[12,(12+b)/2,b,(12+b)/2,12].map(x=>Math.round(x*2)/2),'#e8dfc0','мозоль рассасывается',.9-g*.55);
+ if(k===3){const g=ss(u),b=Math.round(lerp(27,13,g));lumpy('rem'+b,[[-44,11],[-22,(11+b)/2],[0,b],[22,(11+b)/2],[44,11]],.11*(1-g*.6),5,'#e8dfc0','мозоль рассасывается',.9-g*.55);
   for(let i=0;i<6;i++){const a=i*1.05+q*.5;P([Math.cos(a)*(b+4),Math.sin(q+i*2)*26,Math.sin(a)*(b+4)],4,'#b08ae0',i?0:'остеокласты убирают лишнее')}flow([[0,150,26],[0,70,24],[0,0,b+8]],5,'#7fd4ff',3.4,.2,'нагрузка укрепляет')}},1.08,.55);
 
 /* ===== подагра: настоящая стопа, вид с внутренней стороны ===== */
 const FB_=/(talus|calcaneus|navicular_bone_of_foot|cuboid_bone|cuneiform_bone|metatarsal_bone)_r$|_toe_r$/,TOE1=/(first_metatarsal_bone|phalanx_of_big_toe)_r$/;
 sc('gout',()=>{const b=box3([['scheletro',FB_]]),M1=X.bbox('scheletro',/^first_metatarsal_bone_r$/),PP=X.bbox('scheletro',/^proximal_phalanx_of_big_toe_r$/);if(!b||!M1||!PP)return loading();
- const w=st(k===3?v*.8:v,8),s=262/b.size[2],J0=[(M1.mid[0]+PP.mid[0])/2,(M1.lo[1]+PP.hi[1])/2,(M1.hi[2]+PP.lo[2])/2],F={a:[J0[0],b.mid[1],b.mid[2]],s},m=W3(F,J0),ya=-1.15,
+ const w=st(k===3?v*.8:v,8),s=236/b.size[2],J0=[(M1.mid[0]+PP.mid[0])/2,(M1.lo[1]+PP.hi[1])/2,(M1.hi[2]+PP.lo[2])/2],F={a:[J0[0],b.mid[1],b.mid[2]],s},m=W3(F,J0),ya=-1.15,
   sc_=(x,y,z=0)=>[x*Math.cos(ya)-z*Math.sin(ya),y,x*Math.sin(ya)+z*Math.cos(ya)],map=move(F.a,s);
  boneMesh('gFoot','scheletro',new RegExp('^(?!.*(first_metatarsal|big_toe)).*(?:'+FB_.source+')'),map,'#d8d0b8','кости стопы',sc_(60,20),.92);
  boneMesh('gToe','scheletro',TOE1,map,BONE,'1-я плюсневая и большой палец',[m[0],m[1]+26,m[2]]);
@@ -1498,8 +1516,8 @@ sc('hernia',()=>{const V=X.bbox('scheletro',/^fourth_lumbar_vertebra$/),L=box3([
 /* ===== остеопороз: добавить, где это ломается ===== */
 const osteopWhere=()=>{const L=box3([['scheletro',/_lumbar_vertebra$/]]),Fm=X.bbox('scheletro',/^femur_r$/);if(!L||!Fm)return;
  const w=st(v,8),s=112/L.size[1];boneMesh('osL','scheletro',/_lumbar_vertebra$/,move(L.mid,s,[-134,6,0]),mix(BONE,'#b8a080',w),'позвонки',[-134,72,10]);
- const h=Fm.size[1]*.26,C=[Fm.mid[0],Fm.hi[1]-h/2,Fm.mid[2]],sf=108/h;boneMesh('osF','scheletro',/^femur_r$/,move(C,sf,[134,6,0]),mix(BONE,'#b8a080',w),'шейка бедра',[134,72,10],1,{},(x,y)=>y>Fm.hi[1]-h);
- if(k>=2){const g=1+.1*Math.sin(q*6);torus([-134,-2,16],17*g,1.8,'#e8453a','компрессионный перелом',2,.95);torus([140,20,18],17*g,1.8,'#e8453a','перелом шейки',2,.95)}};
+ const h=Fm.size[1]*.26,C=[Fm.mid[0],Fm.hi[1]-h/2,Fm.mid[2]],sf=108/h;boneMesh('osF','scheletro',/^femur_r$/,move(C,sf,[124,6,0]),mix(BONE,'#b8a080',w),'шейка бедра',[124,72,10],1,{},(x,y)=>y>Fm.hi[1]-h);
+ if(k>=2){const g=1+.1*Math.sin(q*6);torus([-134,-2,16],17*g,1.8,'#e8453a','компрессионный перелом',2,.95);torus([130,20,18],17*g,1.8,'#e8453a','перелом шейки',2,.95)}};
 
 /* ===== ожоги: цельный блок кожи с глубиной поражения ===== */
 sc('burn',()=>{const d=k,hit=st(ss(cl(u*2.2)),10),lv=n=>d>n?1:d===n?hit:0,ch=d===3?hit:0,blis=d===2?hit:0;
@@ -1512,7 +1530,7 @@ sc('burn',()=>{const d=k,hit=st(ss(cl(u*2.2)),10),lv=n=>d>n?1:d===n?hit:0,ch=d==
  layer('e',x=>skin(x)-4+bump(x),x=>dej(x)+bump(x),19,'#f0bfa0',mix(mix('#f0bfa0','#e0564c',e),'#3a241e',ch),'эпидермис');
  layer('d',dej,base,14,'#c4707a',mix(mix('#c4707a','#b92c34',dm),'#5a4438',ch),'дерма');
  layer('f',base,()=>-80,12,'#b8894a',mix('#b8894a','#8a7048',ch),'');
- for(let i=0;i<30;i++){const x=-110+(i%10)*24+((i/10|0)%2)*10,y=-42-(i/10|0)*14;E([x,y,13],[13,8,6],mix(i%2?'#f4d878':'#ecc862','#8a7048',Math.abs(x)<Z?ch*.8:0),i===0?'жировая клетчатка':0)}
+ fatLobes(-122,122,-34,-78,11,(x,n)=>mix(n%3===0?'#f4d878':n%3===1?'#ecc862':'#e8bc58','#8a7048',Math.abs(x)<Z?ch*.8:0),'жировая клетчатка');
  if(blis>.1){for(const[x,rx_,h]of[[-30,19,11],[10,25,15],[45,16,9]])E([x,dej(x)+bump(x)*.45,6],[rx_*blis,h*blis,20],'#f6e6a0',x===10?'пузыри с жидкостью':0,.85)}
  /* сосуды, нервы, волос, потовая железа */
  const vy=-14;T([[-124,vy,25],[-Z,vy+3,25]],3.2,R,'сосуды дермы');T([[Z,vy-2,25],[124,vy,25]],3.2,R,0);T([[-Z,vy+3,25],[-20,vy-3,25],[20,vy+3,25],[Z,vy-2,25]],3.2+dm*1.6*(1-ch),mix(R,'#4a3a36',ch),0);
