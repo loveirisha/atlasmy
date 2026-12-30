@@ -449,7 +449,12 @@ addEventListener('keydown',e=>{if(!root)return;e.stopImmediatePropagation();
 function install(){
  h('style',null,document.head,css);
  const b=h('button',null,$('#viewport'),'❓ Обучение');b.id='tourBtn';b.type='button';b.onclick=e=>{e.stopPropagation();panel('list')};
- if(!mem.get()&&!location.hash)panel('hello');
+ if(!mem.get()&&!location.hash){ /* не окно поверх всего, а плашка: открытые разделы её закрывают */
+  const n=h('div',null,$('#viewport'));n.id='tourNote';n.setAttribute('role','status');
+  const go=h('button',null,n,'▶ Пройти обучение по атласу');go.type='button';const no=h('button',null,n,'✕');no.type='button';no.setAttribute('aria-label','Скрыть предложение обучения');
+  const done=()=>{mem.set('1');n.remove()};go.onclick=e=>{e.stopPropagation();done();begin(0)};no.onclick=e=>{e.stopPropagation();done()};
+  h('style',null,document.head,'#tourNote{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:30;display:flex;gap:4px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:4px;white-space:nowrap}#tourNote button{min-height:36px;border:0;border-radius:8px;background:none;color:var(--text);font:600 13px system-ui;padding:0 12px;cursor:pointer}#tourNote button:first-child{background:var(--accent);color:var(--bg)}body.quiz #tourNote,body.detail-mode #tourNote{display:none}');
+ }
 }
 const ready=()=>window.atlas&&window.PR&&window.atlasLook&&$('header .d3-open')&&$('#layersList .layer-item');
 addEventListener('load',async()=>{await until(ready,600000);if(ready())install()});
