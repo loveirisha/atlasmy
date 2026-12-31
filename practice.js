@@ -7,6 +7,21 @@ const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const num=v=>String(Math.round(v*100)/100).replace('.',',');
 
+/* ---------- общий прогресс всех тестов ---------- */
+const PKEY='atlasScore',day=(d=new Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const prog=()=>{const p=store.get(PKEY,null);return p&&p.t&&p.d?p:{t:{},d:{}}};
+let asked=false;
+const PROG=window.PROG={
+ get:name=>prog().t[name]||{n:0,ok:0},
+ line:name=>{const x=PROG.get(name);return `Всего ответов: ${x.n}, верно: ${x.ok}`+(x.n?` (${Math.round(x.ok/x.n*100)}%)`:'')},
+ add(name,ok){const p=prog(),t=p.t[name]||(p.t[name]={n:0,ok:0}),d=p.d[day()]||(p.d[day()]=[0,0]);t.n++;t.ok+=ok?1:0;t.ts=Date.now();d[0]++;d[1]+=ok?1:0;store.set(PKEY,p);
+  if(!asked){asked=true;navigator.storage?.persist?.().catch(()=>{})}}
+};
+const OURS=/^(atlas|bio|st|tr|phys)/;
+const backup=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(OURS.test(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:'atlas',v:1,date:day(),data})};
+const restore=text=>{const b=JSON.parse(text.trim());if(b?.app!=='atlas'||!b.data)throw 0;for(const [k,v] of Object.entries(b.data))if(OURS.test(k)&&typeof v==='string')localStorage.setItem(k,v)};
+const works=()=>{try{localStorage.setItem('atlasProbe','1');localStorage.removeItem('atlasProbe');return true}catch{return false}};
+
 el('style',document.head).textContent=`
 #tr{position:fixed;inset:0;z-index:250;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain}
 #tr[hidden],#tr [hidden]{display:none!important}
@@ -62,6 +77,32 @@ const ask=(box,q,done)=>{el('p',box,null,q.q).style.fontWeight='600';q.fig&&q.fi
  for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(answered)return;answered=true;const ok=o===q.opts[0];
   for(const x of list.children)if(x.textContent===q.opts[0])x.classList.add('ok');if(!ok)b.classList.add('bad');done(ok,o)})}};
 
+/* ---------- мой прогресс ---------- */
+api.page('Прогресс','progress','📊 Мой прогресс','Общий результат по всем тестам и резервная копия',box=>{
+ const p=prog(),list=Object.entries(p.t).sort((a,b)=>b[1].ts-a[1].ts),n=list.reduce((s,[,x])=>s+x.n,0),ok=list.reduce((s,[,x])=>s+x.ok,0);
+ const bar=(parent,name,v,max,text)=>{const r=el('div',parent);r.style.margin='10px 0';el('p',r,null,`${name}: ${text}`).style.margin='0 0 4px';const g=el('progress',r);g.max=max||1;g.value=v;g.style.cssText='width:100%;accent-color:var(--accent)'};
+ if(!works())el('div',box,'tr-card','⚠ Этот браузер не даёт сохранять данные: прогресс пропадёт после выхода. Откройте сайт в Chrome по обычной ссылке.');
+ const c=el('div',box,'tr-card');el('div',c,'tr-big',n?`Верно ${ok} из ${n} (${Math.round(ok/n*100)}%)`:'Пока нет ответов');
+ const today=p.d[day()]||[0,0];let streak=0;for(let d=new Date;;d.setDate(d.getDate()-1)){if(p.d[day(d)])streak++;else if(day(d)!==day())break}
+ el('p',c,null,`Сегодня: ${today[1]} из ${today[0]}. Дней подряд: ${streak}.`);
+ if(list.length){el('h3',box,null,'По тестам');for(const [name,x] of list)bar(box,name,x.ok,x.n,`${x.ok} из ${x.n} (${Math.round(x.ok/x.n*100)}%)`)}
+ const extra=el('div',box),lv=store.get('trCards',{}),atlas=Object.values(store.get('atlasProgress7',{})),med=Object.entries(store.get('atlasTests',{})),bio=+store.get('bioBest',0);
+ el('h3',extra,null,'Что выучено');
+ el('p',extra,null,`Латинские карточки: выучено ${Object.values(lv).filter(v=>v>=2).length}, в работе ${Object.values(lv).filter(v=>v===1).length}, трудных ${Object.values(lv).filter(v=>v===0).length}.`);
+ el('p',extra,null,`Тренажёр атласа: освоено структур ${atlas.filter(x=>x.streak>=2).length}, с ошибками ${atlas.filter(x=>x.miss).length}.`);
+ if(bio)el('p',extra,null,`Биомеханика, лучший результат: ${bio}%.`);
+ for(const [k,v] of med)el('p',extra,null,`Медицина, «${k}», лучший результат: ${v[0]} из ${v[1]}.`);
+
+ el('h3',box,null,'Резервная копия');
+ el('p',box,'tr-note','Прогресс сохраняется в этом браузере и остаётся после выхода и обновления сайта. Он пропадёт, если очистить данные браузера, и не переносится сам на другой телефон или в другой браузер. Для этого сохраните копию.');
+ const msg=el('p',null),ta=el('textarea',null);ta.rows=3;ta.placeholder='Сюда вставьте сохранённый код';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;user-select:text;-webkit-user-select:text';
+ btn(box,'💾 Сохранить копию в файл',()=>{const a=el('a',document.body);a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=`atlas-progress-${day()}.json`;a.click();a.remove();msg.textContent='Файл отправлен в загрузки.'});
+ btn(box,'📋 Скопировать код копии',async()=>{const t=backup();try{await navigator.clipboard.writeText(t);msg.textContent='Код скопирован. Сохраните его, например, в заметках.'}catch{ta.value=t;ta.select();msg.textContent='Выделите код в поле ниже и скопируйте.'}});
+ const load=t=>{if(!confirm('Заменить прогресс на этом устройстве данными из копии?'))return;try{restore(t)}catch{msg.textContent='Это не похоже на копию прогресса.';return}location.reload()};
+ const file=el('input',null);file.type='file';file.accept='.json,application/json,text/plain';file.hidden=true;file.onchange=()=>file.files[0]?.text().then(load);
+ btn(box,'📂 Восстановить из файла',()=>file.click());box.append(file,ta);btn(box,'Восстановить из кода',()=>load(ta.value));box.append(msg);
+ btn(box,'🗑 Обнулить статистику тестов',()=>{if(confirm('Обнулить статистику всех тестов и латинские карточки?')){for(const k of [PKEY,'trCards','atlasTests','bioBest','atlasProgress7'])localStorage.removeItem(k);location.reload()}})});
+
 /* ---------- ЭКГ ---------- */
 const g=(t,m,w,a)=>a*Math.exp(-(((t-m)/w)**2));
 const P=(t,at)=>g(t,at,.028,.16),QRS=(t,at)=>g(t,at-.028,.009,-.12)+g(t,at,.012,1.1)+g(t,at+.03,.011,-.28),T=(t,at)=>g(t,at+.27,.055,.28);
@@ -91,8 +132,8 @@ const strip=(box,f)=>{const W=600,H=170,d=el('div',box,'tr-scroll');let grid='';
  d.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Лента ЭКГ">${grid}<path d="${line}" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
  el('p',box,'tr-note','6 секунд, 25 мм/с. Ленту можно листать вбок.')};
 const ecgQ=()=>{const i=rnd(RH.length),[n,make,why]=RH[i];return{q:'Какой это ритм?',opts:[n,...mix(RH.filter((_,j)=>j!==i)).slice(0,3).map(r=>r[0])],why,fig:b=>strip(b,make())}};
-api.page('Тренажёры','ecg','📈 Тренажёр ЭКГ','13 ритмов: определите по ленте',box=>{let ok=0,all=0;
- const next=()=>{box.textContent='';el('p',box,'tr-note',`Верно: ${ok} из ${all}`);const q=ecgQ();ask(box,q,r=>{all++;ok+=r;el('div',box,'tr-card').textContent=q.why;btn(box,'Следующая лента ›',next)})};next()});
+api.page('Тренажёры','ecg','📈 Тренажёр ЭКГ','13 ритмов: определите по ленте',box=>{
+ const next=()=>{box.textContent='';const score=el('p',box,'tr-note',PROG.line('Тренажёр ЭКГ'));const q=ecgQ();ask(box,q,r=>{PROG.add('Тренажёр ЭКГ',r);score.textContent=PROG.line('Тренажёр ЭКГ');el('div',box,'tr-card').textContent=q.why;btn(box,'Следующая лента ›',next)})};next()});
 
 /* ---------- задачи на дозы ---------- */
 const DOSE=[
@@ -103,12 +144,12 @@ const DOSE=[
 ()=>{const w=pick([10,12,16,20,24]),k=pick([5,10,15]),c=pick([20,25,40,50]),mg=w*k;return{q:`Учебная задача. Ребёнок ${w} кг, назначено ${k} мг на кг. В 1 мл раствора ${c} мг. Сколько мл?`,a:Math.round(mg/c*100)/100,u:'мл',s:`${k} × ${w} = ${mg} мг; ${mg} ÷ ${c} = ${num(mg/c)} мл`}},
 ()=>{const l=pick([1,3,5,10]),c=pick([.5,1,2,3]),C=pick([10,20]),a=l*1000*c/C;return{q:`Нужно ${l} л рабочего раствора ${num(c)}%. Есть концентрат ${C}%. Сколько мл концентрата взять?`,a,u:'мл',s:`${l*1000} × ${num(c)} ÷ ${C} = ${num(a)} мл, остальное — вода (${num(l*1000-a)} мл)`}},
 ()=>{const p=pick([.9,5,10,40]),v=pick([100,200,400,500]),a=p*v/100;return{q:`Сколько граммов вещества в ${v} мл ${num(p)}% раствора?`,a,u:'г',s:`${num(p)} × ${v} ÷ 100 = ${num(a)} г`}}];
-api.page('Тренажёры','dose','💊 Задачи на дозы','Каждый раз новые числа и разбор решения',box=>{let ok=0,all=0;
- const next=()=>{box.textContent='';el('p',box,'tr-note',`Верно: ${ok} из ${all}`);const t=pick(DOSE)();el('p',box,null,t.q).style.fontWeight='600';
+api.page('Тренажёры','dose','💊 Задачи на дозы','Каждый раз новые числа и разбор решения',box=>{let prev=-1;
+ const next=()=>{box.textContent='';root.scrollTop=0;const score=el('p',box,'tr-note',PROG.line('Задачи на дозы'));let k=rnd(DOSE.length);if(k===prev)k=(k+1)%DOSE.length;prev=k;const t=DOSE[k]();el('p',box,null,t.q).style.fontWeight='600';
   const i=el('input',box);i.type='text';i.inputMode='decimal';i.placeholder=`Ответ, ${t.u}`;const res=el('div',box);let answered=false;
-  const check=()=>{const v=parseFloat(i.value.replace(',','.').replace(/\s/g,''));if(answered||isNaN(v))return;answered=true;const r=Math.abs(v-t.a)<=Math.max(.001,t.a*.005);all++;ok+=r;go.hidden=true;
-   const c=el('div',res,'tr-card');el('p',c,null,r?'✓ Верно':`✗ Правильный ответ: ${num(t.a)} ${t.u}`);el('p',c,null,'Решение: '+t.s);btn(res,'Следующая задача ›',next)};
-  const go=btn(box,'Проверить',check);i.onkeydown=e=>e.key==='Enter'&&check();
+  const check=()=>{const v=parseFloat(i.value.replace(',','.').replace(/\s/g,''));if(answered)return;if(isNaN(v)){res.textContent='Введите число.';return}res.textContent='';answered=true;const r=Math.abs(v-t.a)<=Math.max(.001,t.a*.005);PROG.add('Задачи на дозы',r);score.textContent=PROG.line('Задачи на дозы');go.hidden=true;i.readOnly=true;i.blur();
+   const c=el('div',res,'tr-card');el('p',c,null,r?'✓ Верно':`✗ Правильный ответ: ${num(t.a)} ${t.u}`);el('p',c,null,'Решение: '+t.s);btn(res,'Следующая задача ›',next);c.scrollIntoView({block:'nearest'})};
+  const go=btn(box,'Проверить',check);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
   el('p',box,'tr-note','Числа учебные, для тренировки расчётов. Не используйте их как назначения.')};next()});
 
 /* ---------- латынь ---------- */
@@ -122,14 +163,17 @@ api.page('Тренажёры','latin','🃏 Латинские карточки'
  SETS.forEach(([n],i)=>btn(bar,n,()=>{set=i;store.set('trSet',i);load()},'tr-chip'));
  const load=async()=>{[...bar.children].forEach((c,i)=>c.classList.toggle('on',i===set));area.textContent='Загружаю…';list=await terms(SETS[set][1]);next()};
  const next=()=>{dir.textContent=rev?'Направление: латынь → русский':'Направление: русский → латынь';area.textContent='';if(!list.length)return;
-  const hard=list.filter(t=>lv[t[1]]===0),fresh=list.filter(t=>lv[t[1]]==null),soon=list.filter(t=>lv[t[1]]===1||lv[t[1]]===2);
-  let pool=Math.random()<.4&&hard.length?hard:Math.random()<.25&&soon.length?soon:fresh.length?fresh:list;if(pool.length>1)pool=pool.filter(t=>t[1]!==last);
+  const hard=list.filter(t=>lv[t[1]]===0),fresh=list.filter(t=>lv[t[1]]==null),soon=list.filter(t=>lv[t[1]]===1);
+  const no=a=>a.filter(t=>t[1]!==last);
+  const h2=no(hard),s2=no(soon);let pool=Math.random()<.35&&h2.length?h2:Math.random()<.4&&s2.length?s2:fresh.length?fresh:no(list);if(!pool.length)pool=list;
   const [ru,la]=pick(pool);last=la;const c=el('div',area,'tr-card');el('div',c,'tr-big',rev?la:ru);const ans=el('div',c,'tr-big');
   const show=btn(area,'Показать ответ',()=>{ans.textContent=rev?ru:la;ans.style.color='var(--accent)';show.remove();
    if(window.speechSynthesis)btn(area,'🔊 Произнести по-латыни',()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(la);u.lang='it-IT';u.rate=.85;speechSynthesis.speak(u)});
-   const mark=ok=>{lv[la]=ok?Math.min(3,(lv[la]??0)+1):0;store.set('trCards',lv);next()};
+   const mark=ok=>{Object.assign(lv,store.get('trCards',{}));lv[la]=ok?Math.min(3,(lv[la]??0)+1):0;store.set('trCards',lv);PROG.add('Латинские карточки',ok);next()};
    btn(area,'✓ Знал',()=>mark(true)).classList.add('ok');btn(area,'✗ Не знал',()=>mark(false)).classList.add('bad')});
-  el('p',area,'tr-note',`Выучено: ${list.filter(t=>lv[t[1]]>=3).length} из ${list.length}. Трудных: ${hard.length}.`)};
+  const seen=list.filter(t=>lv[t[1]]!=null).length,done=list.filter(t=>lv[t[1]]>=2).length,stat=el('div',area,'tr-card');
+  el('p',stat,null,PROG.line('Латинские карточки'));el('p',stat,null,`«${SETS[set][0]}»: пройдено ${seen} из ${list.length}, выучено ${done}, трудных ${hard.length}.`);
+  const g=el('progress',stat);g.max=list.length;g.value=seen;g.style.cssText='width:100%;accent-color:var(--accent)';el('p',stat,'tr-note','Выучено — два раза «Знал» подряд.')};
  load()});
 
 /* кнопка в шапке */

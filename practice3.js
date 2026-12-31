@@ -28,11 +28,11 @@ body.tr-bite #trBar{max-height:46vh}
 const svg=(box,inner,vb,label='Схема')=>{const d=el('div',box);d.innerHTML=`<svg class="tr-draw" viewBox="${vb}" role="img" aria-label="${label}">${inner}</svg>`;return d.firstChild};
 const note=(box,t)=>el('p',box,'tr-note',t);
 const chips=(box,items,cur,fn)=>{const r=el('div',box);const bs=items.map((t,i)=>btn(r,t,()=>{bs.forEach((b,j)=>b.classList.toggle('on',i===j));fn(i)},'tr-chip'));bs[cur]?.classList.add('on');return r};
-const quiz=(box,make)=>{const area=el('div',box);let ok=0,all=0;const score=el('p',box,'tr-note');
+const quiz=(box,make)=>{const area=el('div',box),name=document.querySelector('#tr h2').textContent.replace(/^\S+\s/,''),score=el('p',box,'tr-note',window.PROG.line(name));
  const next=()=>{area.textContent='';const q=make();el('p',area,null,q.q).style.fontWeight='600';q.fig&&q.fig(area);const list=el('div',area);let done=false;
-  for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(done)return;done=true;all++;const good=o===q.opts[0];ok+=good;
+  for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(done)return;done=true;const good=o===q.opts[0];window.PROG.add(name,good);
     for(const x of list.children)if(x.textContent===q.opts[0])x.classList.add('ok');if(!good)b.classList.add('bad');
-    q.why&&el('p',area,null,q.why);score.textContent=`Верно: ${ok} из ${all}`;btn(area,'Дальше ›',next)})}};next()};
+    q.why&&el('p',area,null,q.why);score.textContent=window.PROG.line(name);btn(area,'Дальше ›',next)})}};next()};
 
 /* ---------- 1. зубная карта и КПУ ---------- */
 const QUAD=[['Верхняя правая (1)',[18,17,16,15,14,13,12,11]],['Верхняя левая (2)',[21,22,23,24,25,26,27,28]],['Нижняя правая (4)',[48,47,46,45,44,43,42,41]],['Нижняя левая (3)',[31,32,33,34,35,36,37,38]]];
@@ -58,7 +58,7 @@ api.page(G,'chart','🗂 Зубная карта и КПУ','Отметьте с
   stat();
   if(mode){const res=el('div',area),want=count(task.want),sum=want.k+want.p+want.u;
    el('p',area,'st-q','Когда заполните, выберите КПУ:');const row=el('div',area,'st-row');
-   for(const v of mix([sum,sum+1,sum-1,sum+2]))btn(row,String(v),()=>{const bad=ALL.filter(f=>(task.got[f]||'')!==(task.want[f]||''));res.textContent='';
+   for(const v of mix([sum,sum+1,sum-1,sum+2]))btn(row,String(v),()=>{const bad=ALL.filter(f=>(task.got[f]||'')!==(task.want[f]||''));res.textContent='';if(!task.counted){task.counted=true;window.PROG.add('Зубная карта и КПУ',!bad.length&&v===sum)}
      el('p',res,null,(bad.length?`Карта: ошибки в зубах ${bad.join(', ')}. `:'Карта заполнена верно. ')+(v===sum?'КПУ верный.':`КПУ = ${sum} (К ${want.k}, П ${want.p}, У ${want.u}).`))});
    area.append(res);btn(area,'Новое задание',()=>{task=null;draw()})}
   note(area,'Обозначения как в карте формы 043/у. К: С, Р, Pt, R; П: пломба и коронка (если поставлена из-за кариеса); У: О и И. Уточняйте правила у преподавателя.')};
@@ -174,11 +174,11 @@ const openTools=async which=>{let mod;try{mod=await window.atlasTools()}catch(e)
 const toolQuiz=async()=>{if(!window.atlasTools)return;const [mod,root]=await openTools('dent');
  const all=mod._test.CAT.filter(t=>t.dep==='dent');let panel=root.querySelector('.trg');
  if(!panel)panel=el('div',root.querySelector('.tm'),'trg');
- root.classList.add('tr-game');root.querySelector('h2').textContent='Угадай инструмент';let ok=0,n=0,last=-1;
+ root.classList.add('tr-game');root.querySelector('h2').textContent='Угадай инструмент';let last=-1;const score=()=>window.PROG.get('Угадай инструмент');
  const next=()=>{let i=rnd(all.length);if(i===last)i=(i+1)%all.length;last=i;mod._test.show(i);const t=all[i];panel.textContent='';
-  el('p',panel,null,`Что это за инструмент? Верно: ${ok} из ${n}`);const list=el('div',panel,'o');let done=false;
+  el('p',panel,null,`Что это за инструмент? Верно: ${score().ok} из ${score().n}`);const list=el('div',panel,'o');let done=false;
   const same=mix(all.filter(x=>x!==t&&x.grp===t.grp)),rest=mix(all.filter(x=>x!==t&&x.grp!==t.grp)),opts=mix([t,...[...same,...rest].slice(0,3)]);
-  for(const o of opts){const b=btn(list,o.name,()=>{if(done)return;done=true;n++;ok+=o===t;for(const c of list.children)if(c.textContent===t.name)c.classList.add('ok');if(o!==t)b.classList.add('bad');
+  for(const o of opts){const b=btn(list,o.name,()=>{if(done)return;done=true;window.PROG.add('Угадай инструмент',o===t);for(const c of list.children)if(c.textContent===t.name)c.classList.add('ok');if(o!==t)b.classList.add('bad');
     el('p',panel,null,`${t.use} Как узнать: ${t.look}`).style.margin='8px 0 0';btn(panel,'Дальше ›',next,'n');panel.scrollTop=panel.scrollHeight},'')}};
  setTimeout(next,60)};
 const TRAY=[
@@ -195,8 +195,8 @@ api.page(G,'tools','🧰 Лотки','Что положить на лоток',b
  const tray=k=>{area.textContent='';const [name,need]=TRAY[k],opts=mix([...need,...mix(ITEMS.filter(x=>!need.includes(x))).slice(0,5)]),sel=new Set;
   el('p',area,null,`Отметьте всё, что нужно: ${name.toLowerCase()}.`).style.fontWeight='600';
   const bs=opts.map(o=>{const b=btn(area,'☐ '+o,()=>{sel.has(o)?sel.delete(o):sel.add(o);b.textContent=(sel.has(o)?'☑ ':'☐ ')+o;b.classList.remove('ok','bad')});return b});
-  const res=el('p',area);btn(area,'Проверить',()=>{bs.forEach((b,i)=>{const o=opts[i];b.classList.toggle('ok',need.includes(o));b.classList.toggle('bad',sel.has(o)&&!need.includes(o))});
-    const miss=need.filter(x=>!sel.has(x)).length,extra=[...sel].filter(x=>!need.includes(x)).length;res.textContent=!miss&&!extra?'Всё верно.':`Забыто: ${miss}, лишнее: ${extra}. Зелёным — то, что нужно.`});
+  const res=el('p',area);let counted=false;btn(area,'Проверить',()=>{bs.forEach((b,i)=>{const o=opts[i];b.classList.toggle('ok',need.includes(o));b.classList.toggle('bad',sel.has(o)&&!need.includes(o))});
+    const miss=need.filter(x=>!sel.has(x)).length,extra=[...sel].filter(x=>!need.includes(x)).length;if(!counted){counted=true;window.PROG.add('Лотки',!miss&&!extra)}res.textContent=!miss&&!extra?'Всё верно.':`Забыто: ${miss}, лишнее: ${extra}. Зелёным — то, что нужно.`});
   note(area,'Состав лотков примерный: в разных клиниках он отличается.')};
  chips(top,TRAY.map(x=>x[0]),0,tray);tray(0)});
 
