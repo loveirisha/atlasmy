@@ -97,10 +97,14 @@ api.page('Прогресс','progress','📊 Мой прогресс','Общи�
  el('p',box,'tr-note','Прогресс сохраняется в этом браузере и остаётся после выхода и обновления сайта. Он пропадёт, если очистить данные браузера, и не переносится сам на другой телефон или в другой браузер. Для этого сохраните копию.');
  const msg=el('p',null),ta=el('textarea',null);ta.rows=3;ta.placeholder='Сюда вставьте сохранённый код';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;user-select:text;-webkit-user-select:text';
  btn(box,'💾 Сохранить копию в файл',()=>{const a=el('a',document.body);a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=`atlas-progress-${day()}.json`;a.click();a.remove();msg.textContent='Файл отправлен в загрузки.'});
- btn(box,'📋 Скопировать код копии',async()=>{const t=backup();try{await navigator.clipboard.writeText(t);msg.textContent='Код скопирован. Сохраните его, например, в заметках.'}catch{ta.value=t;ta.select();msg.textContent='Выделите код в поле ниже и скопируйте.'}});
+ btn(box,'📋 Скопировать код копии',()=>{const t=backup();ta.value=t;ta.focus();ta.select();ta.setSelectionRange(0,t.length);
+  const done=()=>{msg.textContent='✓ Код скопирован. Вставьте его, например, в заметки и сохраните.'};
+  msg.textContent='Код в поле ниже. Если он не скопировался сам: долгое нажатие на поле → «Выделить всё» → «Копировать».';
+  let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok)done();else navigator.clipboard?.writeText(t).then(done,()=>{})});
+ box.append(msg,ta);
  const load=t=>{if(!confirm('Заменить прогресс на этом устройстве данными из копии?'))return;try{restore(t)}catch{msg.textContent='Это не похоже на копию прогресса.';return}location.reload()};
  const file=el('input',null);file.type='file';file.accept='.json,application/json,text/plain';file.hidden=true;file.onchange=()=>file.files[0]?.text().then(load);
- btn(box,'📂 Восстановить из файла',()=>file.click());box.append(file,ta);btn(box,'Восстановить из кода',()=>load(ta.value));box.append(msg);
+ btn(box,'Восстановить из кода',()=>{if(!ta.value.trim()){msg.textContent='Сначала вставьте код в поле.';msg.scrollIntoView({block:'nearest'});return}load(ta.value)});btn(box,'📂 Восстановить из файла',()=>file.click());box.append(file);
  btn(box,'🗑 Обнулить статистику тестов',()=>{if(confirm('Обнулить статистику всех тестов и латинские карточки?')){for(const k of [PKEY,'trCards','atlasTests','bioBest','atlasProgress7'])localStorage.removeItem(k);location.reload()}})});
 
 /* ---------- ЭКГ ---------- */
