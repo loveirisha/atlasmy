@@ -13,6 +13,12 @@ el('style',document.head).textContent=`
 #tr .f-body .z.on{fill:var(--accent)}
 #tr .f-body text{fill:var(--text);font-size:9px;pointer-events:none;text-anchor:middle}
 #tr .f-body .z.on+text{fill:#06130f;font-weight:700}
+#tr .f-pick{font-weight:700;font-size:16px;border-color:var(--accent)}#tr .f-panel[hidden]{display:none}
+#tr .f-find{width:100%;box-sizing:border-box;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+#tr .f-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#tr .f-cats button{flex:0 0 auto}
+#tr .f-list{max-height:52vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:0 8px;margin-bottom:10px}
+#tr .f-cat{margin:12px 0 4px;color:var(--accent);font-weight:700;font-size:13px}
+#tr .f-item{display:block;width:100%;text-align:left;padding:12px 10px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:15px;cursor:pointer}#tr .f-item.on{background:var(--accent);color:#06130f;font-weight:700;border-radius:8px}
 #tr .f-red{border-color:#e4584f}
 #tr .f-tab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.45;margin-bottom:8px}#tr .f-tab th,#tr .f-tab td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}#tr .f-tab th{color:var(--accent2,#55d6a5);background:var(--panel)}
 #tr .f-svg svg{display:block;width:100%;height:auto;background:#0c1512;border:1px solid var(--border);border-radius:10px}
@@ -137,10 +143,21 @@ api.page('Справочник','pain','📍 Где болит','Нажмите 
 let cmpId='';
 api.page('Справочник','cmp','⚖ Норма и патология','Две анимации рядом: здоровый орган и болезнь',box=>{
  const P=window.physPath;if(!P){el('p',box,null,'Раздел ещё загружается, откройте его ещё раз через пару секунд.');return}
- const list=P.list(),sel=el('select',box);sel.setAttribute('aria-label','Заболевание');
- const groups={};for(const x of list){const g=x.sub||'Основные';(groups[g]||(groups[g]=el('optgroup',sel))).label=g;const o=el('option',groups[g],null,x.title);o.value=x.id}
- sel.value=list.some(x=>x.id===cmpId)?cmpId:list[0].id;const area=el('div',box);let timer=0;
- const draw=()=>{clearInterval(timer);area.textContent='';const x=list.find(v=>v.id===sel.value);cmpId=x.id;const p=x.phases,n=p.length;
+ const list=P.list(),norm=t=>t.toLowerCase().replace(/ё/g,'е'),groupOf=x=>x.sub||'Другое';
+ const pickBtn=btn(box,'',()=>{panel.hidden=!panel.hidden;if(!panel.hidden){render();current()?.scrollIntoView({block:'center'})}},'tr-btn f-pick');pickBtn.setAttribute('aria-haspopup','listbox');
+ const panel=el('div',box,'f-panel');panel.hidden=true;
+ const find=el('input',panel,'f-find');find.type='search';find.placeholder='🔍 Поиск болезни';find.setAttribute('aria-label','Поиск болезни');
+ const chips=el('div',panel,'f-cats'),found=el('div',panel,'f-list');found.setAttribute('role','listbox');let cat='Все',id=list.some(x=>x.id===cmpId)?cmpId:list[0].id,timer=0;
+ for(const c of ['Все',...new Set(list.map(groupOf))])btn(chips,c,()=>{cat=c;render()},'tr-chip');
+ const current=()=>found.querySelector('.on');
+ const render=()=>{[...chips.children].forEach(c=>c.classList.toggle('on',c.textContent===cat));found.textContent='';const q=norm(find.value.trim());
+  const hit=list.filter(x=>(q||cat==='Все'||groupOf(x)===cat)&&(!q||norm(x.title).includes(q)||norm(groupOf(x)).includes(q)));
+  let last='';for(const x of hit){if(groupOf(x)!==last){last=groupOf(x);el('p',found,'f-cat',last)}
+   const b=btn(found,x.title,()=>{id=x.id;panel.hidden=true;find.value='';draw();box.closest('#tr').scrollTop=0},'f-item'+(x.id===id?' on':''));b.setAttribute('role','option');b.setAttribute('aria-selected',x.id===id)}
+  if(!hit.length)el('p',found,'tr-note','Ничего не найдено.')};
+ find.oninput=render;
+ const area=el('div',box);
+ const draw=()=>{clearInterval(timer);area.textContent='';const x=list.find(v=>v.id===id);cmpId=x.id;pickBtn.textContent=x.title+'  ▾';const p=x.phases,n=p.length;
   const span=i=>[p[i][0],i+1<n?p[i+1][0]:1],sides=[[0,'✅ Норма'],[Math.min(2,n-1),'⚠ Патология']].map(([i,label])=>{el('h3',area,null,p[i][1]===label.slice(2)?label:`${label}: ${p[i][1]}`);const holder=el('div',area,'f-svg');el('p',area,null,p[i][2]);return{holder,i,prefix:'cmp'+i+'-'}});
   const table=el('table',null,'f-tab'),row=(h,a,b)=>{if(!a&&!b)return;const head=el('tr',table);el('th',head,null,h).colSpan=2;const r=el('tr',table);el('td',r,null,a||'—');el('td',r,null,b||'—')};
   {const h=el('tr',table);el('th',h,null,'✅ Норма');el('th',h,null,'⚠ Патология')}
@@ -153,7 +170,7 @@ api.page('Справочник','cmp','⚖ Норма и патология','Д
   u=.6;paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{u=(u+.025)%1;paint()},150);
   for(const [h,t] of x.info||[]){const c=el('div',area,'tr-card'+(h.startsWith('🚨')?' f-red':''));el('p',c,null,h).style.fontWeight='600';el('p',c,null,t)}
   btn(area,'▶ Открыть всю анимацию в «Физиологии»',()=>{api.close();window.openPhys(x.id)})};
- sel.onchange=draw;api.onLeave(()=>clearInterval(timer));draw()});
+ api.onLeave(()=>clearInterval(timer));draw()});
 
 /* ================= без интернета ================= */
 const OFF='offline-atlas',STATE='offline-state';

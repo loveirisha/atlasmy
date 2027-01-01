@@ -38,8 +38,10 @@ const banks={
  'Латынь':async()=>window.QB.latin(30),
  'Медицина':()=>Object.values(window.MEDQ||{}).flat().map(([q,a,...w])=>({q,a,w})),
  'Стоматология':()=>window.QB.dental?Array.from({length:20},()=>window.QB.dental()):[],
- 'Биомеханика':()=>(window.BIOD?.QUIZ||[]).map(q=>({q:q[1],a:q[2],w:q.slice(3,6),why:q[6]}))};
+ 'Биомеханика':()=>(window.BIOD?.QUIZ||[]).map(q=>({q:q[1],a:q[2],w:q.slice(3,6),why:q[6]})),
+ 'Термины':()=>window.QB.terms?Array.from({length:20},()=>window.QB.terms()):[]};
 let clock=0;
+window.BANKS=banks;
 api.page('Прогресс','exam','🎓 Зачёт','Вопросы из разных тем, таймер и оценка',box=>{
  const top=()=>box.closest('#tr').scrollTop=0;
  api.onLeave(()=>clearInterval(clock));
