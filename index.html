@@ -19,6 +19,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="modulepreload" href="app.js">
+<link rel="preload" href="catalog.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="models/normale/scheletro.glb" as="fetch" crossorigin="anonymous">
 
 <style>
 :root{
@@ -457,6 +459,8 @@ addEventListener('DOMContentLoaded',()=>{
 </head>
 <body>
 <div id="loader">Загрузка 3D-атласа…</div>
+<script>(()=>{const need=['catalog.json','app.js','physio.js','scheletro.glb'],got=new Set,l=document.getElementById('loader');if(!window.PerformanceObserver)return;
+const o=new PerformanceObserver(list=>{for(const e of list.getEntries()){const f=need.find(n=>e.name.endsWith('/'+n));if(f)got.add(f)}if(got.size===need.length)o.disconnect();else if(got.size&&/^(Загрузка|Атлас загружается)/.test(l.textContent))l.textContent='Загрузка 3D-атласа… '+Math.round(got.size/need.length*100)+'%'});o.observe({type:'resource',buffered:true})})()</script>
 <script>
   (() => {
     const show = t => { const l = document.getElementById('loader'); if (l) l.textContent = t; };
