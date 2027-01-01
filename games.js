@@ -2,14 +2,14 @@
 ;(()=>{
 const api=window.PR,{el,btn,store,mix,rnd,pick}=api,PROG=window.PROG;
 el('style',document.head).textContent=`
-#tr .o-svg{display:block;width:100%;height:min(46vh,380px);margin:4px auto;background:#0c1512;border:1px solid var(--border);border-radius:14px;user-select:none;-webkit-user-select:none}
+#tr .o-svg{display:block;width:100%;height:clamp(230px,calc(100vh - 340px),460px);height:clamp(230px,calc(100dvh - 340px),460px);margin:4px auto;background:#0c1512;border:1px solid var(--border);border-radius:14px;user-select:none;-webkit-user-select:none}
 #tr .o-slot{fill:rgba(127,160,148,.07);stroke:#7fa094;stroke-width:1;stroke-dasharray:4 3;cursor:pointer}
 #tr .o-slot.done{stroke:#06130f;stroke-width:1.2;stroke-dasharray:none}
 #tr .o-slot.flash{fill:rgba(228,88,79,.55)}#tr .o-slot.hint{fill:rgba(85,214,165,.45)}
 #tr .o-num{fill:#06130f;font-size:11px;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
-#tr .o-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-#tr .o-piece{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:12px;line-height:1.25;text-align:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#tr .o-piece svg{width:100%;height:52px;pointer-events:none}#tr .o-piece.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#tr .o-tray{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:4px 0;overscroll-behavior-x:contain}#tr .o-tip{display:flex;gap:8px;align-items:center;font-size:13px;line-height:1.35;margin:0 0 6px}#tr .o-tip span{flex:1}#tr .o-tip button{flex:0 0 auto}#tr .o-head{display:flex;gap:10px;align-items:center;margin:0}
+#tr .o-piece{flex:0 0 96px;justify-content:flex-start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:12px;line-height:1.25;text-align:center;touch-action:pan-x;cursor:grab;user-select:none;-webkit-user-select:none}
+#tr .o-piece svg{width:100%;height:46px;pointer-events:none}#tr .o-piece.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .o-ghost{position:fixed;z-index:500;width:96px;height:80px;margin:-40px 0 0 -48px;pointer-events:none;opacity:.9}
 #tr .d-search{width:100%;box-sizing:border-box;padding:12px 14px;margin:8px 0;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
 #tr .d-row{padding:10px 2px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.45}#tr .d-row b{color:var(--accent);font-size:15px}#tr .d-row small{display:block;color:var(--muted,#9fb5aa)}`;
@@ -113,12 +113,11 @@ api.page('Игры и словарь','organ','🧩 Собери орган','П
   for(const o of ORGANS){const b=btn(box,o.name,()=>play(o));el('small',b,null,`${o.parts.length} частей`+(best[o.id]?`. Лучший результат: ${best[o.id].err} ошибок, ${best[o.id].sec} с`:''))}
   el('p',box,'tr-note','Схемы учебные и упрощённые. Перетащите часть на рисунок или нажмите на часть, а потом на место.')};
  const play=o=>{clearInterval(clock);box.textContent='';top();let sel=null,err=0,left=o.parts.length,hintUsed=0;const start=Date.now(),miss=new Set;
-  btn(box,'‹ Все органы',menu,'tr-chip');el('p',box,'tr-note',o.note);
-  const status=el('p',box);status.style.cssText='margin:4px 0;font-weight:600';
+  const head=el('div',box,'o-head');btn(head,'‹ Все органы',menu,'tr-chip');const status=el('b',head);status.style.fontSize='13px';el('p',box,'tr-note',o.note).style.margin='4px 0';
   const tick=()=>status.textContent=`Осталось: ${left} · ошибок: ${err} · ${Math.round((Date.now()-start)/1000)} с`;
   const stage=el('div',box);stage.innerHTML=`<svg class="o-svg" viewBox="0 0 310 340" role="img" aria-label="${o.name}"><defs><radialGradient id="o-shade" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient></defs>${o.parts.map((p,i)=>`<path class="o-slot" data-i="${i}" fill-rule="nonzero" d="${p[3]}"/>`).join('')}<g class="o-nums"></g></svg>`;
   const svg=stage.firstChild,slots=[...svg.querySelectorAll('.o-slot')],nums=svg.querySelector('.o-nums');
-  const info=el('div',box),tray=el('div',box,'o-tray'),legend=el('div',box);
+  const tray=el('div',box,'o-tray'),info=el('div',box),legend=el('div',box);el('p',info,'o-tip','Листайте части вбок. Тяните часть вверх на рисунок или нажмите на неё, а потом на место.');
   const icon=(i,host)=>{const p=o.parts[i],ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');path.setAttribute('d',p[3]);path.setAttribute('fill',p[2]);s.appendChild(path);host.appendChild(s);
    const b=slots[i].getBBox();s.setAttribute('viewBox',`${b.x-3} ${b.y-3} ${b.width+6} ${b.height+6}`);return s};
   /* части под точкой: сначала верхний слой, затем ближайшие в пределах пальца */
@@ -136,13 +135,13 @@ api.page('Игры и словарь','organ','🧩 Собери орган','П
     if(!left)finish()}
    else if(free.length){err++;miss.add(i);const s=slots[free[0]];s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),450)}
    tick()};
-  const select=(i,b)=>{sel=i;[...tray.children].forEach(x=>x.classList.toggle('on',x===b));info.textContent='';const c=el('div',info,'tr-card');el('p',c,null,o.parts[i][0]).style.fontWeight='600';el('p',c,null,o.parts[i][1]);
-   btn(c,'💡 Показать место',()=>{miss.add(i);hintUsed++;slots[i].classList.add('hint');setTimeout(()=>slots[i].classList.remove('hint'),1200);stage.scrollIntoView({block:'nearest'})},'tr-chip')};
+  const select=(i,b)=>{sel=i;[...tray.children].forEach(x=>x.classList.toggle('on',x===b));info.textContent='';const c=el('div',info,'o-tip'),t=el('span',c);el('b',t,null,o.parts[i][0]+'. ');t.append(o.parts[i][1]);
+   btn(c,'💡 Где?',()=>{miss.add(i);hintUsed++;slots[i].classList.add('hint');setTimeout(()=>slots[i].classList.remove('hint'),1200);stage.scrollIntoView({block:'nearest'})},'tr-chip')};
   for(const i of mix(o.parts.map((_,i)=>i))){const b=el('button',tray,'o-piece');b.type='button';b.dataset.i=i;icon(i,b);el('span',b,null,o.parts[i][0]);
    let from=null,moved=false;
    b.onpointerdown=e=>{from=[e.clientX,e.clientY];moved=false;select(i,b);try{b.setPointerCapture(e.pointerId)}catch{}};
    b.onpointermove=e=>{if(!from)return;if(!moved&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<8)return;moved=true;if(!ghost){ghost=icon(i,document.body);ghost.setAttribute('class','o-ghost')}ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'};
-   b.onpointerup=e=>{from=null;drop();if(moved)place(i,under(e.clientX,e.clientY));else stage.scrollIntoView({block:'nearest',behavior:'smooth'})};
+   b.onpointerup=e=>{from=null;drop();if(moved)place(i,under(e.clientX,e.clientY));};
    b.onpointercancel=()=>{from=null;drop()};
    b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();select(i,b)}}}
   svg.onclick=e=>{if(sel!=null)place(sel,under(e.clientX,e.clientY))};
@@ -252,20 +251,23 @@ api.page('Игры и словарь','duel','⚔ Дуэль с одногруп
   if(list.length<10){msg.textContent='В этой теме пока мало вопросов.';return}
   if(o.a&&o.h!==check(list)){msg.textContent='У вас и соперника разные версии сайта, вопросы не совпадают. Обновите сайт у обоих и начните новую дуэль.';return}
   run(o,list,name)};
- const run=(o,list,name)=>{let i=0,ok=0;const t0=Date.now();
+ const run=(o,list,name)=>{let i=0,ok=0;const t0=Date.now(),bad=[];
+  const review=()=>{if(!bad.length){el('p',box,'tr-note','Без ошибок. Разбирать нечего.');return}el('h3',box,null,`Разбор ваших ошибок: ${bad.length}`);
+   for(const [q,v] of bad){const d=el('div',box,'tr-card');el('p',d,null,q.q).style.fontWeight='600';const draw=q.fig&&window.FIGS?.[q.fig[0]];if(draw)draw(...q.fig.slice(1))(el('div',d,'x-fig'));
+    el('p',d,null,`Ваш ответ: ${v}`);el('p',d,null,`Правильно: ${q.num?String(q.a).replace('.',',')+' '+(q.u||''):q.a}`);if(q.why)el('p',d,'tr-note',q.why)}};
   const next=()=>{clearInterval(clock);box.textContent='';top();if(i===list.length)return finish();
    const q=list[i],timer=el('p',box,'tr-note'),tick=()=>timer.textContent=`Вопрос ${i+1} из 10 · ⏱ ${Math.round((Date.now()-t0)/1000)} с`;tick();clock=setInterval(tick,1000);
    el('p',box,null,q.q).style.fontWeight='600';const draw=q.fig&&window.FIGS?.[q.fig[0]];if(draw)draw(...q.fig.slice(1))(el('div',box,'x-fig'));
    const area=el('div',box);let done=false;
-   const answer=r=>{done=true;ok+=r;PROG.add('Дуэль',r);const {order,...keep}=q;window.atlasMiss?.(r,keep);i++;setTimeout(()=>{if(box.isConnected)next()},800)};
+   const answer=(r,v)=>{done=true;ok+=r;if(!r)bad.push([q,v]);PROG.add('Дуэль',r);const {order,...keep}=q;window.atlasMiss?.(r,keep);i++;setTimeout(()=>{if(box.isConnected)next()},800)};
    if(q.num){const f=el('input',area,'d-search');f.type='text';f.inputMode='decimal';f.placeholder='Ответ'+(q.u?', '+q.u:'');f.setAttribute('aria-label','Ответ');
-    const go=()=>{const v=parseFloat(f.value.replace(',','.').replace(/\s/g,''));if(done||isNaN(v))return;const r=Math.abs(v-q.a)<=Math.max(.001,Math.abs(q.a)*.005);f.readOnly=true;el('p',area,null,r?'✅ Верно':`❌ Правильно: ${String(q.a).replace('.',',')}`);answer(r)};
+    const go=()=>{const v=parseFloat(f.value.replace(',','.').replace(/\s/g,''));if(done||isNaN(v))return;const r=Math.abs(v-q.a)<=Math.max(.001,Math.abs(q.a)*.005);f.readOnly=true;el('p',area,null,r?'✅ Верно':`❌ Правильно: ${String(q.a).replace('.',',')}`);answer(r,f.value)};
     btn(area,'Ответить',go);f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
-   else for(const opt of q.order){const b=btn(area,opt,()=>{if(done)return;[...area.children].forEach(x=>x.textContent===q.a&&x.classList.add('ok'));if(opt!==q.a)b.classList.add('bad');answer(opt===q.a)})}};
+   else for(const opt of q.order){const b=btn(area,opt,()=>{if(done)return;[...area.children].forEach(x=>x.textContent===q.a&&x.classList.add('ok'));if(opt!==q.a)b.classList.add('bad');answer(opt===q.a,opt)})}};
   const finish=()=>{const me={name,ok,sec:Math.max(1,Math.round((Date.now()-t0)/1000))};
    if(o.a){const res={...o,b:me};el('h3',box,null,'Итог дуэли');table(box,res);share(box,res,`Итог дуэли по теме «${o.t}»: ${res.a.name} ${res.a.ok}/10, ${me.name} ${me.ok}/10`,'📤 Отправить итог сопернику')}
    else{const res={...o,h:check(list),a:me};const c=el('div',box,'tr-card');el('div',c,'tr-big',`${ok} из 10`);el('p',c,null,`Время: ${me.sec} с. Теперь отправьте вызов одногруппнику.`);share(box,res,`${name} вызывает на дуэль по теме «${o.t}»!`,'📤 Отправить вызов')}
-   incoming=null;btn(box,'Новая дуэль',setup)};
+   incoming=null;btn(box,'Новая дуэль',setup);review()};
   next()};
  setup()});
 const openDuel=()=>{if(!/^#duel=/.test(location.hash))return;const o=dec(location.hash);history.replaceState(null,'',location.pathname+location.search);if(o?.a){incoming=o;api.show('duel')}};

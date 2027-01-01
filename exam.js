@@ -5,8 +5,11 @@ el('style',document.head).textContent=`#tr .x-timer{position:sticky;top:0;z-inde
 #tr .x-opt.on{background:var(--accent);color:#06130f;font-weight:700}#tr .x-fig>svg{display:block;width:100%;max-width:320px;height:auto;margin:6px auto}
 #tr .x-inp{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;user-select:text;-webkit-user-select:text;margin-bottom:8px}`;
 const load=()=>store.get(KEY,{}),keyOf=it=>it.src+'|'+it.q+'|'+it.a+'|'+(it.fig?it.fig.join(','):'');
-/* неверный ответ запоминается, верный убирает вопрос из списка */
-window.atlasMiss=(ok,it)=>{const m=load(),k=keyOf(it);if(ok){if(!m[k])return;delete m[k]}else{m[k]={...it,n:(m[k]?.n||0)+1,ts:Date.now()};
+/* неверный ответ запоминается; верные ответы отодвигают повтор на 1, 3 и 7 дней, затем вопрос уходит из списка */
+const GAPS=[1,3,7],isDue=x=>!x.due||x.due<=Date.now();
+const dayStart=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime()};
+const promote=(m,k)=>{const x=m[k];if(!x||!isDue(x))return null;const step=x.box||0;if(step>=GAPS.length){delete m[k];return 0}x.box=step+1;x.due=dayStart(GAPS[step]);return GAPS[step]};
+window.atlasMiss=(ok,it)=>{const m=load(),k=keyOf(it);if(ok){if(promote(m,k)===null)return}else{m[k]={...it,n:(m[k]?.n||0)+1,ts:Date.now(),box:0,due:0};
  const keys=Object.keys(m);if(keys.length>300)delete m[keys.sort((a,b)=>m[a].ts-m[b].ts)[0]]}store.set(KEY,m)};
 const figure=(box,f)=>{if(!f)return;const draw=window.FIGS?.[f[0]];if(draw){const h=el('div',box,'x-fig');draw(...f.slice(1))(h)}};
 const toNum=v=>parseFloat(String(v).replace(',','.').replace(/\s/g,''));
@@ -15,16 +18,20 @@ const shown=it=>it.num?`${String(it.a).replace('.',',')} ${it.u||''}`:it.a;
 const input=(box,it,value)=>{const i=el('input',box,'x-inp');i.type='text';i.inputMode='decimal';i.placeholder='Ответ'+(it.u?', '+it.u:'');i.value=value||'';i.setAttribute('aria-label','Ответ');return i};
 
 /* ================= работа над ошибками ================= */
-api.page('Прогресс','wrong','🔁 Работа над ошибками','Повторить вопросы, на которые ответили неверно',box=>{
- let queue=[],last='';
+api.page('Прогресс','wrong','🔁 Работа над ошибками','Трудные вопросы возвращаются через 1, 3 и 7 дней',box=>{
+ let queue=[],last='',early=false;const done_=new Set;
  const next=()=>{box.textContent='';box.closest('#tr').scrollTop=0;const all=load(),n=Object.keys(all).length;
   if(!n){el('div',box,'tr-card','Ошибок нет. Сюда попадают вопросы из тестов, тренажёров и зачёта, на которые вы ответили неверно.');return}
-  queue=queue.filter(k=>all[k]);if(!queue.length){queue=mix(Object.keys(all));if(queue.length>1&&queue[0]===last)queue.push(queue.shift())}
+  const ready=Object.keys(all).filter(k=>early?!done_.has(k):isDue(all[k]));
+  if(!ready.length){const later=Object.values(all).map(x=>x.due).filter(d=>d>Date.now()),c=el('div',box,'tr-card');el('p',c,null,'На сегодня всё повторено. 👍').style.fontWeight='600';
+   el('p',c,null,`Ждут повторения: ${n}.`+(later.length?` Ближайшее: ${new Date(Math.min(...later)).toLocaleDateString('ru')}.`:''));
+   btn(box,'Повторить раньше срока',()=>{early=true;done_.clear();queue=[];next()});return}
+  queue=queue.filter(k=>ready.includes(k));if(!queue.length){queue=mix(ready);if(queue.length>1&&queue[0]===last)queue.push(queue.shift())}
   const k=queue.shift(),it=all[k];last=k;
-  el('p',box,'tr-note',`Осталось вопросов с ошибками: ${n}. ${it.src}.`);el('p',box,null,it.q).style.fontWeight='600';figure(box,it.fig);
+  el('p',box,'tr-note',`${early?'Раньше срока':'Повторить сегодня'}: ${ready.length} из ${n}. ${it.src}.`);el('p',box,null,it.q).style.fontWeight='600';figure(box,it.fig);
   const area=el('div',box),res=el('div',box);let done=false;
-  const answer=v=>{done=true;const ok=right(it,v);PROG.add('Работа над ошибками',ok);{const m=load();if(ok)delete m[k];else if(m[k])m[k].n++;store.set(KEY,m)}
-   const c=el('div',res,'tr-card');el('p',c,null,ok?'✅ Верно, вопрос убран из списка.':'❌ Неверно. Правильный ответ: '+shown(it));if(it.why)el('p',c,null,it.why);btn(res,'Дальше ›',next);res.scrollIntoView({block:'nearest'})};
+  const answer=v=>{done=true;const ok=right(it,v);PROG.add('Работа над ошибками',ok);let gap=null;done_.add(k);{const m=load();if(ok)gap=promote(m,k);else if(m[k]){m[k].n++;m[k].box=0;m[k].due=0;done_.delete(k)}store.set(KEY,m)}
+   const c=el('div',res,'tr-card');el('p',c,null,ok?'✅ Верно. '+(gap===0?'Вопрос выучен и убран из списка.':gap?`Повторим через ${gap} ${gap===1?'день':gap<5?'дня':'дней'}.`:'Срок повтора не изменился.'):'❌ Неверно. Правильный ответ: '+shown(it));if(it.why)el('p',c,null,it.why);btn(res,'Дальше ›',next);res.scrollIntoView({block:'nearest'})};
   if(it.num){const i=input(area,it);const go=()=>{if(done||isNaN(toNum(i.value)))return;go_.hidden=true;i.readOnly=true;i.blur();answer(i.value)};const go_=btn(area,'Проверить',go);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
   else for(const o of mix([it.a,...it.w]))btn(area,o,function(){if(done)return;[...area.children].forEach(x=>{if(x.textContent===it.a)x.classList.add('ok')});const b=[...area.children].find(x=>x.textContent===o);if(o!==it.a)b.classList.add('bad');answer(o)});
   btn(box,'Убрать этот вопрос из списка',()=>{const m=load();delete m[k];store.set(KEY,m);next()},'tr-chip')};
