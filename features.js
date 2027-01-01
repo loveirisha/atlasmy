@@ -85,6 +85,9 @@ const SHEETS=[
 ['Малый круг',['Правый желудочек → лёгочный ствол → капилляры лёгких → лёгочные вены → левое предсердие']],
 ['Путь воздуха',['Нос → глотка → гортань → трахея → бронхи → бронхиолы → альвеолы']],
 ['Путь пищи',['Рот → глотка → пищевод → желудок → тонкая кишка (двенадцатиперстная, тощая, подвздошная) → толстая кишка → прямая кишка']]]]];
+el('style',document.head).textContent=`body.light :is(#tr .tr-chip.on,#tr .x-opt.on,#tr .f-item.on,#tr .f-week i.on,.bio-chip.on){color:#fff!important}
+#atlasMenuBtn{white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;font-size:10.5px!important;letter-spacing:-.1px;line-height:1.15;padding:0 2px!important;min-width:0;width:100%}
+@media(max-width:760px){header .atlas-switcher{flex:0 0 118px!important;width:118px!important;min-width:118px!important}}`;
 let sheetWant=null;window.SHEETS=SHEETS;window.atlasSheet=name=>{sheetWant=name;api.show('sheets')};
 const sheetBody=(box,s)=>{for(const [h,list] of s[1]){el('h3',box,null,h);const u=el('ul',box,'f-ul');for(const x of list)el('li',u,null,x)}};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
