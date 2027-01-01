@@ -56,13 +56,14 @@ const PAGES={},ORDER=[],LAZY=[];let cur='home',cleanups=[];
 const is3d=g=>g.startsWith('3D:');
 const home=three=>{title.textContent=three?'3D':'Практика';three||window.atlasHomeTop?.(body);const groups=new Map;
  for(const [group,name,desc,fn] of [...ORDER,...LAZY.flatMap(f=>f())])if(is3d(group)===three){const g=group.replace('3D:','');groups.has(g)||groups.set(g,[]);groups.get(g).push([name,desc,fn])}
- const find=el('input',body,'tr-find');find.type='search';find.placeholder='🔍 Найти раздел';find.setAttribute('aria-label','Найти раздел');
+ const find=el('input',body,'tr-find');find.type='search';find.placeholder=three?'🔍 Найти раздел':'🔍 Поиск по сайту';find.setAttribute('aria-label',find.placeholder.slice(3));
+ const hits=el('div',body);
  const closed=new Set(store.get('atlasMenu',[])),boxes=[];
  for(const [g,list] of groups){const d=el('details',body,'tr-group');d.open=!closed.has(g);const sum=el('summary',d,null,`${g} · ${list.length}`);
   sum.onclick=()=>setTimeout(()=>{if(find.value)return;d.open?closed.delete(g):closed.add(g);store.set('atlasMenu',[...closed])});
   boxes.push([g,d,list.map(([name,desc,fn])=>{const b=btn(d,name,fn);el('small',b,null,desc);return[b,(g+' '+name+' '+desc).toLowerCase().replace(/ё/g,'е')]})])}
  const none=el('p',body,'tr-note','Ничего не найдено');none.hidden=true;
- find.oninput=()=>{const w=find.value.trim().toLowerCase().replace(/ё/g,'е');let any=false;for(const [g,d,items] of boxes){let n=0;for(const [b,t] of items){b.hidden=!t.includes(w);b.hidden||n++}d.hidden=!n;d.open=w?true:!closed.has(g);any=any||n>0}none.hidden=any}};
+ find.oninput=()=>{const w=find.value.trim().toLowerCase().replace(/ё/g,'е');let any=false;for(const [g,d,items] of boxes){let n=0;for(const [b,t] of items){b.hidden=!t.includes(w);b.hidden||n++}d.hidden=!n;d.open=w?true:!closed.has(g);any=any||n>0}hits.textContent='';const found=!three&&window.atlasSearch?.(hits,w);none.hidden=any||!!found}};
 el('style',document.head).textContent=`#tr .tr-find{width:100%;box-sizing:border-box;padding:12px 14px;margin:8px 0;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;user-select:text;-webkit-user-select:text}#tr .tr-group summary{cursor:pointer;color:var(--accent2,#55d6a5);font-weight:700;padding:12px 2px;font-size:16px}#tr .tr-group .tr-btn[hidden],#tr .tr-group[hidden]{display:none!important}`;
 const clean=()=>{cleanups.forEach(f=>f());cleanups=[]};
 const api={

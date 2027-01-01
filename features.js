@@ -85,6 +85,7 @@ const SHEETS=[
 ['Малый круг',['Правый желудочек → лёгочный ствол → капилляры лёгких → лёгочные вены → левое предсердие']],
 ['Путь воздуха',['Нос → глотка → гортань → трахея → бронхи → бронхиолы → альвеолы']],
 ['Путь пищи',['Рот → глотка → пищевод → желудок → тонкая кишка (двенадцатиперстная, тощая, подвздошная) → толстая кишка → прямая кишка']]]]];
+let sheetWant=null;window.SHEETS=SHEETS;window.atlasSheet=name=>{sheetWant=name;api.show('sheets')};
 const sheetBody=(box,s)=>{for(const [h,list] of s[1]){el('h3',box,null,h);const u=el('ul',box,'f-ul');for(const x of list)el('li',u,null,x)}};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 const download=(name,list)=>{const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${name}</title><body style="font:15px/1.5 sans-serif;max-width:700px;margin:auto;padding:16px">`+list.map(s=>`<h2>${esc(s[0])}</h2>`+s[1].map(([h,l])=>`<h3>${esc(h)}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')).join('');
@@ -94,7 +95,7 @@ api.page('Справочник','sheets','📝 Шпаргалки к экзам�
   el('p',box,'tr-note','Учебные конспекты. Нормы и алгоритмы меняются: на экзамене следуйте материалам колледжа.')};
  const open=s=>{box.textContent='';btn(box,'‹ Все шпаргалки',menu);el('h3',box,null,s[0]).style.fontSize='18px';sheetBody(box,s);
   if(window.print)btn(box,'🖨 Распечатать или сохранить в PDF',()=>print());btn(box,'💾 Скачать файлом',()=>download(s[0],[s]));box.closest('#tr').scrollTop=0};
- menu()});
+ const want=SHEETS.find(s=>s[0]===sheetWant);sheetWant=null;want?open(want):menu()});
 
 /* ================= где болит ================= */
 /* id: [название, органы, частые причины, когда срочно] */
@@ -122,6 +123,7 @@ nape:['Затылок и шея сзади','Шейный отдел позво�
 scap:['Между лопатками','Грудной отдел позвоночника, мышцы, аорта, лёгкие','Перегрузка мышц, остеохондроз; отдача от сердца и жёлчного пузыря','Резкая разрывающая боль, боль с одышкой или обмороком'],
 loin:['Поясница','Позвоночник, мышцы, почки','Мышечная боль, дискогенная боль, почечная колика, пиелонефрит','Онемение в промежности, слабость ног, недержание; температура с ознобом; боль после падения'],
 sacr:['Крестец и копчик','Крестец, копчик, прямая кишка','Ушиб копчика, долгое сидение, воспаление копчикового хода','Припухлость с температурой, боль после падения, кровь из прямой кишки']};
+let painWant='';window.PAIN=PAIN;window.atlasPain=id=>{painWant=id;api.show('pain')};
 /* зоны внутри силуэта: [id,x,y,ширина,высота]; на виде спереди правая сторона пациента слева */
 const LIMBS=[['shoulder',22,62,39,166],['shoulder',139,62,39,166],['thigh',60,214,40,56],['thigh',100,214,40,56],['knee',60,270,40,30],['knee',100,270,40,30],['calf',60,300,40,76],['calf',100,300,40,76],['foot',55,376,45,36],['foot',100,376,45,36]];
 const FRONT=[['head',70,2,60,45],['neck',70,47,60,15],['chestR',61,62,29,54],['chestC',90,62,20,54],['chestL',110,62,29,54],['ruq',61,116,27,28],['epi',88,116,24,28],['luq',112,116,27,28],['rf',61,144,27,28],['umb',88,144,24,28],['lf',112,144,27,28],['rif',61,172,27,42],['pub',88,172,24,42],['lif',112,172,27,42],...LIMBS];
@@ -137,10 +139,10 @@ api.page('Справочник','pain','📍 Где болит','Нажмите 
   area.innerHTML=`<svg class="f-body" viewBox="22 0 156 412" role="group" aria-label="Силуэт тела"><clipPath id="f-clip">${BODY}</clipPath><g fill="rgba(127,160,148,.16)">${BODY}</g><g clip-path="url(#f-clip)">${Z.map(([id,x,y,w,h])=>`<rect class="z${id===cur?' on':''}" data-id="${id}" role="button" tabindex="0" aria-label="${PAIN[id][0]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</g></svg>`;
   area.querySelectorAll('.z').forEach(r=>{r.onclick=()=>show(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')show(r.dataset.id)}})};
  el('p',box,'tr-note',back?'':'На виде спереди правая сторона пациента находится слева от вас. Это учебная справка, не диагноз: при сильной или непонятной боли обратитесь к врачу.');
- draw()});
+ draw();if(painWant){back=!FRONT.some(z=>z[0]===painWant);show(painWant);painWant=''}});
 
 /* ================= норма и патология ================= */
-let cmpId='';
+let cmpId='';window.atlasCmp=id=>{cmpId=id;api.show('cmp')};
 api.page('Справочник','cmp','⚖ Норма и патология','Две анимации рядом: здоровый орган и болезнь',box=>{
  const P=window.physPath;if(!P){el('p',box,null,'Раздел ещё загружается, откройте его ещё раз через пару секунд.');return}
  const list=P.list(),norm=t=>t.toLowerCase().replace(/ё/g,'е'),groupOf=x=>x.sub||'Другое';
@@ -169,7 +171,7 @@ api.page('Справочник','cmp','⚖ Норма и патология','Д
   let u=0;const paint=()=>{for(const s of sides){const [a,b]=span(s.i);s.holder.innerHTML=`<svg viewBox="0 0 360 450" role="img" aria-label="${x.title}">${P.svg(x,a+(b-a)*(.05+.9*u)).replace(/id="/g,'id="'+s.prefix).replace(/url\(#/g,'url(#'+s.prefix).replace(/href="#/g,'href="#'+s.prefix)}</svg>`}};
   u=.6;paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{u=(u+.025)%1;paint()},150);
   for(const [h,t] of x.info||[]){const c=el('div',area,'tr-card'+(h.startsWith('🚨')?' f-red':''));el('p',c,null,h).style.fontWeight='600';el('p',c,null,t)}
-  btn(area,'▶ Открыть всю анимацию в «Физиологии»',()=>{api.close();window.openPhys(x.id)})};
+  btn(area,'▶ Открыть всю анимацию в «Физиологии»',()=>{api.close();window.openPhys(x.id)});window.atlasRelated?.(area,x,list)};
  api.onLeave(()=>clearInterval(timer));draw()});
 
 /* ================= без интернета ================= */

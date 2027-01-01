@@ -3,6 +3,7 @@
 const api=window.PR,{el,btn,store,mix,rnd,pick}=api,PROG=window.PROG;
 el('style',document.head).textContent=`
 #tr .o-svg{display:block;width:100%;height:clamp(230px,calc(100vh - 340px),460px);height:clamp(230px,calc(100dvh - 340px),460px);margin:4px auto;background:#0c1512;border:1px solid var(--border);border-radius:14px;user-select:none;-webkit-user-select:none}
+#tr .o-fig{height:clamp(200px,38vh,340px)}
 #tr .o-slot{fill:rgba(127,160,148,.07);stroke:#7fa094;stroke-width:1;stroke-dasharray:4 3;cursor:pointer}
 #tr .o-slot.done{stroke:#06130f;stroke-width:1.2;stroke-dasharray:none}
 #tr .o-slot.flash{fill:rgba(228,88,79,.55)}#tr .o-slot.hint{fill:rgba(85,214,165,.45)}
@@ -106,12 +107,25 @@ const dress=(svg,slot,p,i)=>{const mk=(t,a,host)=>{const e=document.createElemen
  const id=`o-clip-${i}`;mk('path',{d:p[3]},mk('clipPath',{id},g));mk('path',{d:p[3],fill:'url(#o-shade)'},g);
  const d=DECO[p[0]];if(d)mk('path',{d:d[1],stroke:d[0],'stroke-width':1.8,'stroke-linecap':'round',fill:'none',opacity:.75,'clip-path':`url(#${id})`},g)};
 
+/* картинка органа с одной подсвеченной частью: для режима «назвать» и разбора ошибок */
+(window.FIGS||(window.FIGS={})).organ=(id,k)=>host=>{const o=ORGANS.find(x=>x.id===id);if(!o)return;
+ host.innerHTML=`<svg class="o-svg o-fig" viewBox="0 0 310 340" role="img" aria-label="Схема органа">${o.parts.map((p,i)=>`<path d="${p[3]}" fill="${i===k?'#39ff9a':p[2]}" opacity="${i===k?1:.32}" stroke="#06130f"/>`).join('')}<path d="${o.parts[k][3]}" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`};
+
 api.page('Игры и словарь','organ','🧩 Собери орган','Поставьте части на свои места',box=>{
  const top=()=>box.closest('#tr').scrollTop=0;let ghost=null,clock=0;
  const drop=()=>{ghost?.remove();ghost=null};api.onLeave(()=>{drop();clearInterval(clock)});
- const menu=()=>{clearInterval(clock);box.textContent='';top();const best=store.get('atlasOrgan',{});
-  for(const o of ORGANS){const b=btn(box,o.name,()=>play(o));el('small',b,null,`${o.parts.length} частей`+(best[o.id]?`. Лучший результат: ${best[o.id].err} ошибок, ${best[o.id].sec} с`:''))}
+ let naming=false;const menu=()=>{clearInterval(clock);box.textContent='';top();const best=store.get('atlasOrgan',{}),modes=el('div',box);
+  ['Собрать','Назвать часть'].forEach((t,i)=>btn(modes,t,()=>{naming=!!i;menu()},'tr-chip'+(naming===!!i?' on':'')));
+  for(const o of ORGANS){const b=btn(box,o.name,()=>(naming?name:play)(o));el('small',b,null,`${o.parts.length} частей`+(!naming&&best[o.id]?`. Лучший результат: ${best[o.id].err} ошибок, ${best[o.id].sec} с`:''))}
   el('p',box,'tr-note','Схемы учебные и упрощённые. Перетащите часть на рисунок или нажмите на часть, а потом на место.')};
+ const name=o=>{const order=mix(o.parts.map((_,i)=>i));let k=0,ok=0;const next=()=>{box.textContent='';top();btn(box,'‹ Все органы',menu,'tr-chip');
+   if(k===order.length){const c=el('div',box,'tr-card');el('div',c,'tr-big',`Верно ${ok} из ${k}`);btn(box,'↻ Ещё раз',()=>name(o));return}
+   const i=order[k],right=o.parts[i][0];el('p',box,'tr-note',`${o.note} Вопрос ${k+1} из ${order.length}`);el('p',box,null,'Как называется подсвеченная часть?').style.fontWeight='600';
+   window.FIGS.organ(o.id,i)(el('div',box));const area=el('div',box),res=el('div',box);let done=false;
+   const w=mix(o.parts.map(p=>p[0]).filter(n=>n!==right)).slice(0,3);
+   for(const n of mix([right,...w])){const b=btn(area,n,()=>{if(done)return;done=true;const r=n===right;ok+=r;k++;PROG.add('Орган: назвать часть',r);
+     window.atlasMiss?.(r,{src:'Орган',q:`${o.name.slice(o.name.indexOf(' ')+1)}: как называется подсвеченная часть?`,a:right,w,why:o.parts[i][1],fig:['organ',o.id,i]});
+     [...area.children].forEach(x=>x.textContent===right&&x.classList.add('ok'));r||b.classList.add('bad');el('p',res,null,o.parts[i][1]);btn(res,'Дальше ›',next);res.scrollIntoView({block:'nearest'})})}};next()};
  const play=o=>{clearInterval(clock);box.textContent='';top();let sel=null,err=0,left=o.parts.length,hintUsed=0;const start=Date.now(),miss=new Set;
   const head=el('div',box,'o-head');btn(head,'‹ Все органы',menu,'tr-chip');const status=el('b',head);status.style.fontSize='13px';el('p',box,'tr-note',o.note).style.margin='4px 0';
   const tick=()=>status.textContent=`Осталось: ${left} · ошибок: ${err} · ${Math.round((Date.now()-start)/1000)} с`;
@@ -187,16 +201,29 @@ const parse=word=>{const w=norm(word),found=[];
  return out.sort((a,b)=>a.at-b.at)};
 api.page('Игры и словарь','terms','📖 Словарь терминов','Приставки, корни и окончания: поиск, разбор слова и тест',box=>{
  const top=()=>box.closest('#tr').scrollTop=0;
+ const cards=()=>{const GAPS=[1,3,7,30],KEY='atlasTermCards',day=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime()};
+   const m=store.get(KEY,{}),due=ALL.filter(t=>m[t[0]]&&m[t[0]].due<=Date.now()),fresh=ALL.filter(t=>!m[t[0]]);
+   const queue=[...mix(due),...mix(fresh).slice(0,10)];let seen=0;const missed=new Set;
+   const next=()=>{box.textContent='';top();btn(box,'‹ К словарю',list,'tr-chip');
+    if(!queue.length){const c=el('div',box,'tr-card');el('p',c,null,seen?`Готово: ${seen} карточек.`:'На сегодня карточек нет. 👍').style.fontWeight='600';
+     const left=ALL.filter(t=>!m[t[0]]).length;el('p',c,null,`Изучено: ${ALL.length-left} из ${ALL.length}.`);if(left)btn(box,'Взять ещё 10 новых',cards);return}
+    const t=queue[0];el('p',box,'tr-note',`Осталось: ${queue.length}`);const c=el('div',box,'tr-card');el('div',c,'tr-big',t[0]);const res=el('div',box);
+    const show=btn(box,'Показать значение',()=>{show.remove();el('p',c,null,t[1]).style.cssText='text-align:center;font-weight:600';el('p',c,'tr-note',`${t[2]}: ${t[3]}`).style.textAlign='center';
+     const grade=r=>{queue.shift();PROG.add('Карточки терминов',r);
+      if(r){const step=missed.has(t[0])?0:m[t[0]]?.box||0;m[t[0]]={box:step+1,due:day(GAPS[Math.min(step,3)])};seen++}else{missed.add(t[0]);m[t[0]]={box:0,due:0};queue.splice(Math.min(3,queue.length),0,t)}
+      store.set(KEY,m);next()};
+     btn(res,'✅ Знал',()=>grade(true));btn(res,'❌ Не знал',()=>grade(false))})};
+   next()};
  const list=()=>{box.textContent='';let cat='Все';const find=el('input',box,'d-search');find.type='search';find.placeholder='🔍 Часть, значение или целое слово';find.setAttribute('aria-label','Поиск по словарю');
   const chips=el('div',box),out=el('div',box);
   for(const c of ['Все',...Object.keys(DICT)])btn(chips,c,()=>{cat=c;draw()},'tr-chip');
-  btn(box,'▶ Проверить себя: 10 вопросов',test).after(out);box.insertBefore(box.lastElementChild===out?chips.nextSibling:out,out);
+  box.insertBefore(btn(box,'🃏 Карточки: повторение по дням',cards),out);box.insertBefore(btn(box,'▶ Проверить себя: 10 вопросов',test),out);
   const draw=()=>{[...chips.children].forEach(c=>c.classList.toggle('on',c.textContent===cat));out.textContent='';const q=norm(find.value.trim());
    if(q.length>3){const m=parse(q);if(m.length&&!ALL.some(t=>norm(t[0]).replace(/-/g,'')===q)){const c=el('div',out,'tr-card');el('p',c,null,`Разбор слова «${find.value.trim()}»`).style.fontWeight='600';for(const x of m)el('p',c,null,`${x.t[0]} — ${x.t[1]}`);el('p',c,'tr-note','Разбор автоматический и может быть неполным.')}}
    let n=0;for(const [g,items] of Object.entries(DICT)){if(cat!=='Все'&&g!==cat)continue;const hit=items.filter(t=>!q||norm(t.join(' ')).includes(q)||norm(t[0]).replace(/-/g,'').includes(q.replace(/-/g,'')));if(!hit.length)continue;el('h3',out,null,g);
     for(const t of hit){n++;const r=el('div',out,'d-row');el('b',r,null,t[0]);r.append(' — '+t[1]);el('small',r,null,`${t[2]}: ${t[3]}`)}}
    if(!n&&!out.children.length)el('p',out,'tr-note','Ничего не найдено.')};
-  find.oninput=draw;draw()};
+  find.oninput=draw;if(termWant){find.value=termWant;termWant=''}draw()};
  const test=()=>{let n=0,ok=0;const used=new Set;const next=()=>{box.textContent='';top();
    if(n===10){const c=el('div',box,'tr-card');el('div',c,'tr-big',`Верно ${ok} из 10`);btn(box,'↻ Ещё 10',test);btn(box,'‹ К словарю',list);return}
    let q=quizQ();for(let k=0;k<20&&used.has(q.q);k++)q=quizQ();used.add(q.q);n++;
@@ -204,6 +231,37 @@ api.page('Игры и словарь','terms','📖 Словарь термин�
    for(const o of mix([q.a,...q.w])){const b=btn(area,o,()=>{if(done)return;done=true;const r=o===q.a;ok+=r;PROG.add('Термины',r);window.atlasMiss?.(r,{src:'Термины',...q});
      [...area.children].forEach(x=>x.textContent===q.a&&x.classList.add('ok'));r||b.classList.add('bad');el('p',res,null,q.why);btn(res,'Дальше ›',next);res.scrollIntoView({block:'nearest'})})}};next()};
  list()});
+
+/* ================= общий поиск ================= */
+let termWant='';window.atlasTerm=q=>{termWant=q;api.show('terms')};
+window.atlasSearch=(host,query)=>{const q=norm(query);if(q.length<3)return 0;let total=0;
+ const group=(title,list)=>{if(!list.length)return;total+=list.length;el('h3',host,null,title);for(const [name,note,go] of list.slice(0,6)){const b=btn(host,name,go);if(note)el('small',b,null,note)}
+  if(list.length>6)el('p',host,'tr-note',`И ещё ${list.length-6}. Уточните запрос.`)};
+ const has=(...t)=>norm(t.join(' ')).includes(q),byTitle=(a,b)=>norm(b[0]).includes(q)-norm(a[0]).includes(q);
+ group('⚖ Болезни',(window.physPath?.list()||[]).filter(x=>has(x.title,x.sub||'',...(x.info||[]).flat())).map(x=>[x.title,x.sub,()=>window.atlasCmp(x.id)]).sort(byTitle));
+ group('📝 Шпаргалки',(window.SHEETS||[]).flatMap(([name,parts])=>{const line=parts.flatMap(([h,l])=>[h,...l]).find(t=>has(t));return line||has(name)?[[name,line,()=>window.atlasSheet(name)]]:[]}).sort(byTitle));
+ group('📍 Где болит',Object.entries(window.PAIN||{}).filter(([,v])=>has(...v)).map(([id,v])=>[v[0],v[2],()=>window.atlasPain(id)]).sort(byTitle));
+ group('📖 Термины',ALL.filter(t=>has(...t)||norm(t[0]).replace(/-/g,'').includes(q)).map(t=>[`${t[0]} — ${t[1]}`,`${t[2]}: ${t[3]}`,()=>window.atlasTerm(t[0])]));
+ return total};
+
+/* ================= связи разделов: шпаргалки и вопросы под болезнью ================= */
+const LINKS={'Сердце и сосуды':['ЭКГ','Неотложные состояния','Сердечно-лёгочная реанимация'],'Дыхание':['Круги кровообращения и дыхание','Жизненные показатели взрослого'],'Обмен и гормоны':['Неотложные состояния','Инъекции'],
+ 'Нервная система':['Неотложные состояния','Пролежни и уход'],'Кровь и иммунитет':['Жизненные показатели взрослого'],'Пищеварение':['Круги кровообращения и дыхание'],'Почки и мочевые пути':['Жизненные показатели взрослого'],
+ 'Кости и суставы':['Кровотечения, ожоги, травмы'],'Травмы и отравления':['Кровотечения, ожоги, травмы','Неотложные состояния']};
+const sick=x=>{const p=x.phases;return p[Math.min(2,p.length-1)][2]};
+/* слова из названия прячутся, чтобы вопрос не подсказывал ответ */
+const hide=(text,title)=>{const stems=norm(title).split(/[^а-яa-z]+/).filter(w=>w.length>3).map(w=>w.slice(0,5));return text.replace(/[А-Яа-яЁёA-Za-z]+/g,w=>stems.some(s=>norm(w).startsWith(s))?'…':w)};
+window.atlasRelated=(host,x,all)=>{const box=el('div',host);el('h3',box,null,'Повторить по теме');
+ for(const n of LINKS[x.sub]||[])btn(box,'📝 Шпаргалка: '+n,()=>window.atlasSheet(n));
+ const quiz=el('div',box);btn(quiz,'❓ Вопросы по разделу «'+(x.sub||'Другое')+'»',()=>{
+  const usable=all.filter(y=>y.phases?.length&&sick(y)),same=usable.filter(y=>y.sub===x.sub),queue=mix(same).slice(0,5);let n=0,ok=0;
+  const next=()=>{quiz.textContent='';if(n===queue.length){const c=el('div',quiz,'tr-card');el('div',c,'tr-big',`Верно ${ok} из ${n}`);return}
+   const y=queue[n],others=mix(same.filter(z=>z!==y)),w=[...others,...mix(usable.filter(z=>z.sub!==x.sub))].slice(0,3).map(z=>z.title);
+   const q=`О какой болезни речь? «${hide(sick(y),y.title)}»`;el('p',quiz,'tr-note',`Вопрос ${n+1} из ${queue.length}`);el('p',quiz,null,q).style.fontWeight='600';
+   const area=el('div',quiz),res=el('div',quiz);let done=false;
+   for(const o of mix([y.title,...w])){const b=btn(area,o,()=>{if(done)return;done=true;const r=o===y.title;ok+=r;n++;PROG.add('Норма и патология',r);window.atlasMiss?.(r,{src:'Патология',q,a:y.title,w});
+     [...area.children].forEach(c=>c.textContent===y.title&&c.classList.add('ok'));r||b.classList.add('bad');btn(res,'Дальше ›',next);res.scrollIntoView({block:'nearest'})})}
+   quiz.scrollIntoView({block:'nearest'})};next()})};
 
 /* ================= дуэль ================= */
 const VER=1,TOPICS=['Медицина','Латынь','Расчёт доз','ЭКГ','Стоматология','Биомеханика','Термины'];
