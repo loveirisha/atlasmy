@@ -30,7 +30,7 @@ const note=(box,t)=>el('p',box,'tr-note',t);
 const chips=(box,items,cur,fn)=>{const r=el('div',box);const bs=items.map((t,i)=>btn(r,t,()=>{bs.forEach((b,j)=>b.classList.toggle('on',i===j));fn(i)},'tr-chip'));bs[cur]?.classList.add('on');return r};
 const quiz=(box,make)=>{const area=el('div',box),name=document.querySelector('#tr h2').textContent.replace(/^\S+\s/,''),score=el('p',box,'tr-note',window.PROG.line(name));
  const next=()=>{area.textContent='';const q=make();el('p',area,null,q.q).style.fontWeight='600';q.fig&&q.fig(area);const list=el('div',area);let done=false;
-  for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(done)return;done=true;const good=o===q.opts[0];window.PROG.add(name,good);
+  for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(done)return;done=true;const good=o===q.opts[0];window.PROG.add(name,good);window.atlasMiss?.(good,{src:name,q:q.q,a:q.opts[0],w:q.opts.slice(1),why:q.why,fig:q.f});
     for(const x of list.children)if(x.textContent===q.opts[0])x.classList.add('ok');if(!good)b.classList.add('bad');
     q.why&&el('p',area,null,q.why);score.textContent=window.PROG.line(name);btn(area,'Дальше ›',next)})}};next()};
 
@@ -82,9 +82,9 @@ const toothName=t=>`${(t/10|0)<3?'верхний':'нижний'} ${[1,4].includ
 api.page(G,'fdi','🔢 Тренажёр: номер и поверхность','FDI и пять поверхностей зуба',box=>{
  let mode=0;const top=el('div',box),area=el('div',box);
  const run=()=>{area.textContent='';quiz(area,()=>{const t=pick(ALL);
-  if(mode===0){const other=mix(ALL.filter(x=>x!==t&&(x%10===t%10||(x/10|0)===(t/10|0)))).slice(0,3);return{q:'Какой номер у подсвеченного зуба по FDI?',opts:[String(t),...other.map(String)],fig:archFig(t),why:`${t} — ${toothName(t)}.`}}
+  if(mode===0){const other=mix(ALL.filter(x=>x!==t&&(x%10===t%10||(x/10|0)===(t/10|0)))).slice(0,3);return{q:'Какой номер у подсвеченного зуба по FDI?',opts:[String(t),...other.map(String)],fig:archFig(t),why:`${t} — ${toothName(t)}.`,f:['arch',t]}}
   if(mode===1){const other=mix(ALL.filter(x=>x!==t&&(x%10===t%10||(x/10|0)===(t/10|0)))).slice(0,3);return{q:`Зуб ${t} — это…`,opts:[toothName(t),...other.map(toothName)]}}
-  const s=pick(SURF);return{q:`Зуб ${t}. Какая поверхность подсвечена?`,opts:[s[1],...mix(SURF.filter(x=>x!==s)).slice(0,3).map(x=>x[1])],fig:toothMap(t,s[0]),why:'Мезиальная смотрит к средней линии, дистальная — от неё.'}})};
+  const s=pick(SURF);return{q:`Зуб ${t}. Какая поверхность подсвечена?`,opts:[s[1],...mix(SURF.filter(x=>x!==s)).slice(0,3).map(x=>x[1])],fig:toothMap(t,s[0]),f:['tooth',t,s[0]],why:'Мезиальная смотрит к средней линии, дистальная — от неё.'}})};
  chips(top,['Номер','Название','Поверхность'],0,i=>{mode=i;run()});run()});
 
 /* ---------- 3. стадии кариеса ---------- */
@@ -135,7 +135,7 @@ const blackFig=i=>area=>{svg(area,FIG[i][0]+`<text x="6" y="182" font-size="11" 
 api.page(G,'black','🕳 Классы полостей по Блэку','Схемы и проверка себя',box=>{
  const top=el('div',box),area=el('div',box);
  const learn=()=>{area.textContent='';BLACK.forEach(([n,t],i)=>{const c=el('div',area,'tr-card');el('p',c,null,n).style.fontWeight='600';blackFig(i)(c);el('p',c,null,t)})};
- const test=()=>{area.textContent='';quiz(area,()=>{const i=rnd(6);return{q:'Какой это класс?',opts:[BLACK[i][0],...mix(BLACK.filter((x,j)=>j!==i)).slice(0,3).map(x=>x[0])],fig:blackFig(i),why:BLACK[i][1]}})};
+ const test=()=>{area.textContent='';quiz(area,()=>{const i=rnd(6);return{q:'Какой это класс?',opts:[BLACK[i][0],...mix(BLACK.filter((x,j)=>j!==i)).slice(0,3).map(x=>x[0])],fig:blackFig(i),f:['black',i],why:BLACK[i][1]}})};
  chips(top,['Учить','Проверить себя'],0,i=>i?test():learn());learn()});
 
 /* ---------- 5. гигиена ---------- */
@@ -330,4 +330,7 @@ api.action('3D:Инструменты','🦷 Стоматологические 
 api.action('3D:Инструменты','✂ Хирургия','Более 280 инструментов и оборудования, по задачам',()=>openTools('surg'));
 const ICON={heart:'❤',kidney:'🫘',brain:'🧠',female:'♀',breast:'🎀',lungs:'🫁',teeth:'🦷',digest:'🍽'};
 api.lazy(()=>(window.atlasDetails?window.atlasDetails():[]).map(([id,name,sub])=>['3D:Крупный вид органов',`${ICON[id]||'🔍'} ${name}`,sub,async()=>{api.close();leave();await window.atlas.openDetail(id)}]));
+Object.assign(window.FIGS||(window.FIGS={}),{arch:archFig,tooth:toothMap,black:blackFig});
+(window.QB||(window.QB={})).dental=()=>{if(Math.random()<.4){const i=rnd(6);return{q:'Какой это класс полости по Блэку?',a:BLACK[i][0],w:mix(BLACK.filter((x,j)=>j!==i)).slice(0,3).map(x=>x[0]),why:BLACK[i][1],fig:['black',i]}}
+ const t=pick(ALL),other=mix(ALL.filter(x=>x!==t&&(x%10===t%10||(x/10|0)===(t/10|0)))).slice(0,3);return{q:`Зуб ${t} по FDI — это…`,a:toothName(t),w:other.map(toothName)}};
 })();

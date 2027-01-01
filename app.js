@@ -3995,7 +3995,7 @@ const pick=a=>a.map(i=>TESTS[i]),G={
 ["Брадикардия: пульс ниже","60 в минуту","90 в минуту","80 в минуту"],
 ["Нормальная сатурация SpO₂ у взрослого","95–100 %","80–85 %","88–90 %"],
 ["Гипертензия в кабинете: давление от","140 и/или 90","120 и/или 80","130 и/или 85"]]};
-add("test","✔ Тест","");
+window.MEDQ=G;add("test","✔ Тест","");
 let cur="Все темы";
 const drawTest=sec=>{const all=cur==="Все темы"?Object.values(G).flat():G[cur],qs=Od([...all]).slice(0,10);let done=0,ok=0;
 sec.innerHTML=`<h3>✔ Тест</h3><div class="t-topics"></div><p class="score" aria-live="polite">${cur}: 10 случайных из ${all.length}</p>`;
@@ -4003,7 +4003,7 @@ const mk=(text,p,f)=>{const b=document.createElement("button");b.className="ctrl
 for(const n of["Все темы",...Object.keys(G)])mk(n,sec.querySelector(".t-topics"),()=>{cur=n;drawTest(sec)}).classList.toggle("active",n===cur);
 const sc=sec.querySelector(".score");
 for(const[question,right,...rest]of qs){const d=document.createElement("div");d.className="t-q";d.innerHTML=`<h4>${question}</h4>`;
-const btns=Od([right,...rest]).map(a=>mk(a,d,()=>{btns.forEach(x=>x.disabled=!0);done++;const b=btns.find(x=>x.textContent===a);window.PROG?.add("Медицина: "+cur,a===right);if(a===right)ok++;else b.textContent="✗ "+a;btns.find(x=>x.textContent===right||x.textContent==="✓ "+right).textContent="✓ "+right;
+const btns=Od([right,...rest]).map(a=>mk(a,d,()=>{btns.forEach(x=>x.disabled=!0);done++;const b=btns.find(x=>x.textContent===a);window.PROG?.add("Медицина: "+cur,a===right);window.atlasMiss?.(a===right,{src:"Медицина",q:question,a:right,w:rest});if(a===right)ok++;else b.textContent="✗ "+a;btns.find(x=>x.textContent===right||x.textContent==="✓ "+right).textContent="✓ "+right;
 sc.textContent=`Верно ${ok} из ${done}`;if(done===qs.length){sc.textContent=`Итог: ${ok} из ${done}`;try{const s=JSON.parse(localStorage.getItem("atlasTests"))||{};if(!s[cur]||ok>s[cur][0])s[cur]=[ok,done];localStorage.setItem("atlasTests",JSON.stringify(s))}catch{}}}));sec.appendChild(d)}
 mk("Пройти заново",sec,()=>drawTest(sec))};
 new MutationObserver(()=>{for(const s of io.children)if(s.querySelector("h3")?.textContent==="✔ Тест")drawTest(s)}).observe(io,{childList:!0});

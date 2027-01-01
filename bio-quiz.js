@@ -63,7 +63,7 @@ D.pages.quiz={title:'Проверка знаний',render(box){const{el:E,btn:B
    const it=list[n];
    if(it.J){B().plain(false);const s=D.jointScene(it.J,it.m);s.muscles=[];s.ghost=false;s.lig=[];s.mode='ramp';s.dur=3.5;s.read=()=>'Какое движение?';B().show(s)}else B().plain(true);
    html(body,`<p class="bio-note">Вопрос ${n+1} из ${list.length} · верно ${score}</p><p><b>${it.q}</b></p>`);const wrap=E('div',body);let done=false;
-   for(const o of mix(it.opts)){const b=Bt(wrap,o,()=>{if(done)return;done=true;const ok=o===it.opts[0];window.PROG?.add('Биомеханика',ok);if(ok)score++;else b.classList.add('bad');[...wrap.children].forEach(x=>{if(x.textContent===it.opts[0])x.classList.add('ok')});
+   for(const o of mix(it.opts)){const b=Bt(wrap,o,()=>{if(done)return;done=true;const ok=o===it.opts[0];window.PROG?.add('Биомеханика',ok);it.J||window.atlasMiss?.(ok,{src:'Биомеханика',q:it.q,a:it.opts[0],w:it.opts.slice(1),why:it.why});if(ok)score++;else b.classList.add('bad');[...wrap.children].forEach(x=>{if(x.textContent===it.opts[0])x.classList.add('ok')});
      const why=html(body,`<p>${ok?'✅ Верно.':'❌ Неверно.'} ${it.why}</p>`);const go=Bt(body,n+1<list.length?'Следующий вопрос →':'Показать результат',()=>{n++;next()});go.style.textAlign='center';setTimeout(()=>go.scrollIntoView({block:'nearest',behavior:'smooth'}),30)})}};
   next()};
  const menu=()=>{body.textContent='';B().plain(true);

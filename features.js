@@ -8,12 +8,13 @@ el('style',document.head).textContent=`
 #tr .f-week i.on{background:var(--accent);border-color:var(--accent);color:#06130f;font-weight:700}
 #f-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;background:#14402f;color:#eafff6;border:1px solid #55d6a5;border-radius:14px;padding:12px 18px;font-size:14px;text-align:center;width:max-content;max-width:86vw}
 #tr ul.f-ul{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.55}
-#tr .f-body{display:block;width:100%;max-width:220px;margin:6px auto}
-#tr .f-body .z{fill:rgba(127,160,148,.22);stroke:var(--accent);stroke-width:1;cursor:pointer}
+#tr .f-body{display:block;width:100%;height:min(56vh,480px);margin:6px auto}
+#tr .f-body .z{fill:rgba(127,160,148,.2);stroke:var(--accent);stroke-width:.7;stroke-opacity:.6;cursor:pointer}
 #tr .f-body .z.on{fill:var(--accent)}
 #tr .f-body text{fill:var(--text);font-size:9px;pointer-events:none;text-anchor:middle}
 #tr .f-body .z.on+text{fill:#06130f;font-weight:700}
 #tr .f-red{border-color:#e4584f}
+#tr .f-tab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.45;margin-bottom:8px}#tr .f-tab th,#tr .f-tab td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}#tr .f-tab th{color:var(--accent2,#55d6a5);background:var(--panel)}
 #tr .f-svg svg{display:block;width:100%;height:auto;background:#0c1512;border:1px solid var(--border);border-radius:10px}
 #tr .f-svg svg text{font-family:inherit;fill:#edf5f0;font-size:12px;paint-order:stroke;stroke:#0b1411;stroke-width:2.5px;stroke-linejoin:round}
 #tr .f-svg svg text.s{font-size:10.5px;fill:#a9bdb3}#tr .f-svg svg text.w{font-weight:700;font-size:15px}
@@ -48,7 +49,7 @@ const SHEETS=[
 ['Ребёнок и младенец',['Начинать с 5 вдохов','Нажатия примерно на треть переднезаднего размера груди, 100–120 в минуту','Если обучены детской СЛР: 15 нажатий и 2 вдоха, иначе 30 и 2','Если вы один и помощь не вызвана: минуту СЛР, потом вызов (с телефоном на громкой связи звонить сразу)']]]],
 ['Неотложные состояния',[
 ['Обморок',['Уложить, приподнять ноги, расстегнуть тесную одежду, дать доступ воздуха','Не пришёл в себя за 1 минуту: вызвать помощь, проверить дыхание']],
-['Анафилаксия',['Сразу 112 / 103','Адреналин в мышцу передненаружной поверхности бедра: взрослому 0,5 мг; повторить через 5 минут, если нет улучшения','Уложить; при затруднённом дыхании можно посадить','Убрать причину (например, остановить инфузию)']],
+['Анафилаксия',['Сразу 112 / 103','Адреналин в мышцу передненаружной поверхности бедра: взрослому 0,5 мг; повторить через 5 минут, если нет улучшения','Детям: 1–5 лет 0,15 мг, 6–12 лет 0,3 мг','Уложить; при затруднённом дыхании можно посадить','Убрать причину (например, остановить инфузию)']],
 ['Инсульт: проверка',['Лицо перекошено, рука слабеет, речь нарушена: время звонить 112 / 103','Запомнить время начала. Не давать еду, питьё и лекарства']],
 ['Боль в груди',['Боль дольше 5 минут: 112 / 103','Покой, полусидя, доступ воздуха','Ацетилсалициловую кислоту только по совету диспетчера или врача и если нет аллергии и кровотечения']],
 ['Гипогликемия',['Потливость, дрожь, голод, спутанность','В сознании: 15–20 г быстрых углеводов (сок, сахар), через 15 минут проверить','Без сознания: ничего в рот, положить на бок, 112 / 103']],
@@ -107,6 +108,7 @@ rif:['Правая подвздошная область','Аппендикс, �
 pub:['Низ живота','Мочевой пузырь, матка, прямая кишка','Цистит, болезненные менструации, задержка мочи','Нет мочи, боль при беременности, кровотечение'],
 lif:['Левая подвздошная область','Сигмовидная кишка, левый яичник и труба','Запор, дивертикулит, гинекологические причины','Температура, кровь в стуле; у женщины задержка менструации и слабость'],
 shoulder:['Плечо и рука','Сустав, мышцы, нервы; отдача от сердца и жёлчного пузыря','Растяжение, воспаление сухожилий, остеохондроз','Боль в левой руке вместе с болью в груди, рука онемела или ослабела внезапно, деформация после травмы'],
+thigh:['Бедро','Бедренная кость, мышцы, сосуды, нервы','Растяжение или ушиб мышцы; боль может отдавать из тазобедренного сустава или поясницы','Нога укорочена или вывернута после падения, бедро отекло и горячее, нога бледная и холодная'],
 knee:['Колено','Связки, мениски, надколенник, суставная сумка','Ушиб, травма мениска или связок, артроз, артрит','Не опереться на ногу, сустав горячий, красный и опухший, деформация'],
 calf:['Голень','Мышцы, вены, артерии, нервы','Судорога, растяжение, варикозная болезнь','Одна голень отекла, горячая и болит (возможен тромбоз); холодная бледная нога без пульса'],
 foot:['Стопа и голеностоп','Кости, связки, суставы, сосуды','Растяжение, плоскостопие, подагра, натоптыши','Нельзя наступить после травмы, почернение или рана при диабете'],
@@ -114,10 +116,11 @@ nape:['Затылок и шея сзади','Шейный отдел позво�
 scap:['Между лопатками','Грудной отдел позвоночника, мышцы, аорта, лёгкие','Перегрузка мышц, остеохондроз; отдача от сердца и жёлчного пузыря','Резкая разрывающая боль, боль с одышкой или обмороком'],
 loin:['Поясница','Позвоночник, мышцы, почки','Мышечная боль, дискогенная боль, почечная колика, пиелонефрит','Онемение в промежности, слабость ног, недержание; температура с ознобом; боль после падения'],
 sacr:['Крестец и копчик','Крестец, копчик, прямая кишка','Ушиб копчика, долгое сидение, воспаление копчикового хода','Припухлость с температурой, боль после падения, кровь из прямой кишки']};
-/* зоны на силуэте: [id,x,y,ширина,высота,подпись]; правая сторона пациента на виде спереди слева */
-const FRONT=[['head',80,4,40,40,'голова'],['neck',87,46,26,16,'шея'],['chestR',60,66,30,52,'грудь'],['chestC',91,66,18,52,''],['chestL',110,66,30,52,'грудь'],['ruq',60,120,27,26,''],['epi',88,120,24,26,''],['luq',113,120,27,26,''],['rf',60,148,27,26,''],['umb',88,148,24,26,'пуп'],['lf',113,148,27,26,''],['rif',60,176,27,26,''],['pub',88,176,24,26,''],['lif',113,176,27,26,''],
-['shoulder',34,66,24,110,'рука'],['shoulder',142,66,24,110,'рука'],['knee',66,268,30,30,'колено'],['knee',104,268,30,30,'колено'],['calf',68,302,27,68,'голень'],['calf',105,302,27,68,'голень'],['foot',62,374,34,26,'стопа'],['foot',104,374,34,26,'стопа']];
-const BACK=[['head',80,4,40,40,'голова'],['nape',84,46,32,20,'шея'],['scap',62,70,76,56,'лопатки'],['loin',64,130,72,48,'поясница'],['sacr',72,182,56,28,'крестец'],['shoulder',34,66,24,110,'рука'],['shoulder',142,66,24,110,'рука'],['knee',66,268,30,30,''],['knee',104,268,30,30,''],['calf',68,302,27,68,'икра'],['calf',105,302,27,68,'икра'],['foot',62,374,34,26,'пятка'],['foot',104,374,34,26,'пятка']];
+/* зоны внутри силуэта: [id,x,y,ширина,высота]; на виде спереди правая сторона пациента слева */
+const LIMBS=[['shoulder',22,62,39,166],['shoulder',139,62,39,166],['thigh',60,214,40,56],['thigh',100,214,40,56],['knee',60,270,40,30],['knee',100,270,40,30],['calf',60,300,40,76],['calf',100,300,40,76],['foot',55,376,45,36],['foot',100,376,45,36]];
+const FRONT=[['head',70,2,60,45],['neck',70,47,60,15],['chestR',61,62,29,54],['chestC',90,62,20,54],['chestL',110,62,29,54],['ruq',61,116,27,28],['epi',88,116,24,28],['luq',112,116,27,28],['rf',61,144,27,28],['umb',88,144,24,28],['lf',112,144,27,28],['rif',61,172,27,42],['pub',88,172,24,42],['lif',112,172,27,42],...LIMBS];
+const BACK=[['head',70,2,60,42],['nape',70,44,60,22],['scap',61,66,78,60],['loin',61,126,78,54],['sacr',61,180,78,34],...LIMBS];
+const BODY='<circle cx="100" cy="26" r="21"/><path d="M90 44V58C84 64 68 63 57 70C46 77 45 92 42 112L32 188C30 198 27 213 33 216C41 220 46 206 48 195L62 122L66 158C65 178 60 196 62 214L68 300L70 378L61 398C58 408 76 408 91 403L92 380L96 300L99 222H101L104 300L108 380L109 403C124 408 142 408 139 398L130 378L132 300L138 214C140 196 135 178 134 158L138 122L152 195C154 206 159 220 167 216C173 213 170 198 168 188L158 112C155 92 154 77 143 70C132 63 116 64 110 58V44Z"/>';
 api.page('Справочник','pain','📍 Где болит','Нажмите на место: органы, причины и тревожные признаки',box=>{
  let back=false,cur='';const top=el('div',box),area=el('div',box),info=el('div',box);
  const chips=['Спереди','Сзади'].map((t,i)=>btn(top,t,()=>{back=!!i;draw()},'tr-chip'));
@@ -125,7 +128,7 @@ api.page('Справочник','pain','📍 Где болит','Нажмите 
   for(const [h,t] of [['Что здесь находится',organs],['Возможные причины',why]]){el('p',c,null,h).style.fontWeight='600';el('p',c,null,t)}
   const r=el('div',info,'tr-card f-red');el('p',r,null,'🚨 Срочно звоните 112 или 103').style.fontWeight='600';el('p',r,null,urgent);c.scrollIntoView({block:'nearest',behavior:'smooth'})};
  const draw=()=>{chips.forEach((c,i)=>c.classList.toggle('on',!!i===back));const Z=back?BACK:FRONT;
-  area.innerHTML=`<svg class="f-body" viewBox="28 0 144 404" role="group" aria-label="Силуэт тела">${Z.map(([id,x,y,w,h,t])=>`<g><rect class="z${id===cur?' on':''}" data-id="${id}" role="button" tabindex="0" aria-label="${PAIN[id][0]}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${id==='head'?20:6}"/><text x="${x+w/2}" y="${y+h/2+3}">${t}</text></g>`).join('')}<path d="M70 212H98L95 264H68ZM102 212H130L132 264H105Z" fill="rgba(127,160,148,.14)"/></svg>`;
+  area.innerHTML=`<svg class="f-body" viewBox="22 0 156 412" role="group" aria-label="Силуэт тела"><clipPath id="f-clip">${BODY}</clipPath><g fill="rgba(127,160,148,.16)">${BODY}</g><g clip-path="url(#f-clip)">${Z.map(([id,x,y,w,h])=>`<rect class="z${id===cur?' on':''}" data-id="${id}" role="button" tabindex="0" aria-label="${PAIN[id][0]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</g></svg>`;
   area.querySelectorAll('.z').forEach(r=>{r.onclick=()=>show(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')show(r.dataset.id)}})};
  el('p',box,'tr-note',back?'':'На виде спереди правая сторона пациента находится слева от вас. Это учебная справка, не диагноз: при сильной или непонятной боли обратитесь к врачу.');
  draw()});
@@ -139,6 +142,13 @@ api.page('Справочник','cmp','⚖ Норма и патология','Д
  sel.value=list.some(x=>x.id===cmpId)?cmpId:list[0].id;const area=el('div',box);let timer=0;
  const draw=()=>{clearInterval(timer);area.textContent='';const x=list.find(v=>v.id===sel.value);cmpId=x.id;const p=x.phases,n=p.length;
   const span=i=>[p[i][0],i+1<n?p[i+1][0]:1],sides=[[0,'✅ Норма'],[Math.min(2,n-1),'⚠ Патология']].map(([i,label])=>{el('h3',area,null,p[i][1]===label.slice(2)?label:`${label}: ${p[i][1]}`);const holder=el('div',area,'f-svg');el('p',area,null,p[i][2]);return{holder,i,prefix:'cmp'+i+'-'}});
+  const table=el('table',null,'f-tab'),row=(h,a,b)=>{if(!a&&!b)return;const head=el('tr',table);el('th',head,null,h).colSpan=2;const r=el('tr',table);el('td',r,null,a||'—');el('td',r,null,b||'—')};
+  {const h=el('tr',table);el('th',h,null,'✅ Норма');el('th',h,null,'⚠ Патология')}
+  row('Что происходит',p[0][2],p[sides[1].i][2]);
+  /* показатель графика: подпись слева (18;366) и значение справа (340;366) */
+  const read=i=>{const [a,b]=span(i),t=document.createElement('div');t.innerHTML=`<svg>${x.draw?x.draw(a+(b-a)*.8):P.svg(x,a+(b-a)*.8)}</svg>`;const at=(X,Y)=>t.querySelector(`text[x="${X}"][y="${Y}"]`)?.textContent||'';return[at(18,366),at(340,366)]};
+  const n0=read(0),n1=read(sides[1].i);if(n0[0]&&(n0[1]||n1[1]))row(n0[0][0].toUpperCase()+n0[0].slice(1),n0[1],n1[1]);
+  const title=el('h3',null,null,'Главные отличия');area.prepend(title,table);
   let u=0;const paint=()=>{for(const s of sides){const [a,b]=span(s.i);s.holder.innerHTML=`<svg viewBox="0 0 360 450" role="img" aria-label="${x.title}">${P.svg(x,a+(b-a)*(.05+.9*u)).replace(/id="/g,'id="'+s.prefix).replace(/url\(#/g,'url(#'+s.prefix).replace(/href="#/g,'href="#'+s.prefix)}</svg>`}};
   u=.6;paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{u=(u+.025)%1;paint()},150);
   for(const [h,t] of x.info||[]){const c=el('div',area,'tr-card'+(h.startsWith('🚨')?' f-red':''));el('p',c,null,h).style.fontWeight='600';el('p',c,null,t)}

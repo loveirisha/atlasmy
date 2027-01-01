@@ -56,7 +56,14 @@ const PAGES={},ORDER=[],LAZY=[];let cur='home',cleanups=[];
 const is3d=g=>g.startsWith('3D:');
 const home=three=>{title.textContent=three?'3D':'Практика';three||window.atlasHomeTop?.(body);const groups=new Map;
  for(const [group,name,desc,fn] of [...ORDER,...LAZY.flatMap(f=>f())])if(is3d(group)===three){const g=group.replace('3D:','');groups.has(g)||groups.set(g,[]);groups.get(g).push([name,desc,fn])}
- for(const [g,list] of groups){el('h3',body,null,g);for(const [name,desc,fn] of list){const b=btn(body,name,fn);el('small',b,null,desc)}}};
+ const find=el('input',body,'tr-find');find.type='search';find.placeholder='🔍 Найти раздел';find.setAttribute('aria-label','Найти раздел');
+ const closed=new Set(store.get('atlasMenu',[])),boxes=[];
+ for(const [g,list] of groups){const d=el('details',body,'tr-group');d.open=!closed.has(g);const sum=el('summary',d,null,`${g} · ${list.length}`);
+  sum.onclick=()=>setTimeout(()=>{if(find.value)return;d.open?closed.delete(g):closed.add(g);store.set('atlasMenu',[...closed])});
+  boxes.push([g,d,list.map(([name,desc,fn])=>{const b=btn(d,name,fn);el('small',b,null,desc);return[b,(g+' '+name+' '+desc).toLowerCase().replace(/ё/g,'е')]})])}
+ const none=el('p',body,'tr-note','Ничего не найдено');none.hidden=true;
+ find.oninput=()=>{const w=find.value.trim().toLowerCase().replace(/ё/g,'е');let any=false;for(const [g,d,items] of boxes){let n=0;for(const [b,t] of items){b.hidden=!t.includes(w);b.hidden||n++}d.hidden=!n;d.open=w?true:!closed.has(g);any=any||n>0}none.hidden=any}};
+el('style',document.head).textContent=`#tr .tr-find{width:100%;box-sizing:border-box;padding:12px 14px;margin:8px 0;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;user-select:text;-webkit-user-select:text}#tr .tr-group summary{cursor:pointer;color:var(--accent2,#55d6a5);font-weight:700;padding:12px 2px;font-size:16px}#tr .tr-group .tr-btn[hidden],#tr .tr-group[hidden]{display:none!important}`;
 const clean=()=>{cleanups.forEach(f=>f());cleanups=[]};
 const api={
  el,btn,store,rnd,pick,mix,num,
@@ -74,7 +81,7 @@ window.PR=api;window.trBack=api.back;
 
 /* общий вопрос с вариантами: q={q,opts:[верный,...],why,fig} */
 const ask=(box,q,done)=>{el('p',box,null,q.q).style.fontWeight='600';q.fig&&q.fig(box);const list=el('div',box);let answered=false;
- for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(answered)return;answered=true;const ok=o===q.opts[0];
+ for(const o of mix(q.opts)){const b=btn(list,o,()=>{if(answered)return;answered=true;const ok=o===q.opts[0];window.atlasMiss?.(ok,{src:document.querySelector('#tr h2').textContent.replace(/^\S+\s/,''),q:q.q,a:q.opts[0],w:q.opts.slice(1),why:q.why,fig:q.f});
   for(const x of list.children)if(x.textContent===q.opts[0])x.classList.add('ok');if(!ok)b.classList.add('bad');done(ok,o)})}};
 
 /* ---------- мой прогресс ---------- */
@@ -135,7 +142,9 @@ const strip=(box,f)=>{const W=600,H=170,d=el('div',box,'tr-scroll');let grid='';
  let line='';for(let x=0;x<=W;x++)line+=(x?'L':'M')+x+' '+(105-f(x/100)*50).toFixed(1);
  d.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Лента ЭКГ">${grid}<path d="${line}" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
  el('p',box,'tr-note','6 секунд, 25 мм/с. Ленту можно листать вбок.')};
-const ecgQ=()=>{const i=rnd(RH.length),[n,make,why]=RH[i];return{q:'Какой это ритм?',opts:[n,...mix(RH.filter((_,j)=>j!==i)).slice(0,3).map(r=>r[0])],why,fig:b=>strip(b,make())}};
+const ecgQ=()=>{const i=rnd(RH.length),[n,make,why]=RH[i];return{q:'Какой это ритм?',opts:[n,...mix(RH.filter((_,j)=>j!==i)).slice(0,3).map(r=>r[0])],why,fig:b=>strip(b,make()),f:['ecg',i]}};
+(window.FIGS||(window.FIGS={})).ecg=i=>b=>strip(b,RH[i][1]());
+(window.QB||(window.QB={})).ecg=()=>{const q=ecgQ();return{q:q.q,a:q.opts[0],w:q.opts.slice(1),why:q.why,fig:q.f}};
 api.page('Тренажёры','ecg','📈 Тренажёр ЭКГ','13 ритмов: определите по ленте',box=>{
  const next=()=>{box.textContent='';const score=el('p',box,'tr-note',PROG.line('Тренажёр ЭКГ'));const q=ecgQ();ask(box,q,r=>{PROG.add('Тренажёр ЭКГ',r);score.textContent=PROG.line('Тренажёр ЭКГ');el('div',box,'tr-card').textContent=q.why;btn(box,'Следующая лента ›',next)})};next()});
 
@@ -151,7 +160,7 @@ const DOSE=[
 api.page('Тренажёры','dose','💊 Задачи на дозы','Каждый раз новые числа и разбор решения',box=>{let prev=-1;
  const next=()=>{box.textContent='';root.scrollTop=0;const score=el('p',box,'tr-note',PROG.line('Задачи на дозы'));let k=rnd(DOSE.length);if(k===prev)k=(k+1)%DOSE.length;prev=k;const t=DOSE[k]();el('p',box,null,t.q).style.fontWeight='600';
   const i=el('input',box);i.type='text';i.inputMode='decimal';i.placeholder=`Ответ, ${t.u}`;const res=el('div',box);let answered=false;
-  const check=()=>{const v=parseFloat(i.value.replace(',','.').replace(/\s/g,''));if(answered)return;if(isNaN(v)){res.textContent='Введите число.';return}res.textContent='';answered=true;const r=Math.abs(v-t.a)<=Math.max(.001,t.a*.005);PROG.add('Задачи на дозы',r);score.textContent=PROG.line('Задачи на дозы');go.hidden=true;i.readOnly=true;i.blur();
+  const check=()=>{const v=parseFloat(i.value.replace(',','.').replace(/\s/g,''));if(answered)return;if(isNaN(v)){res.textContent='Введите число.';return}res.textContent='';answered=true;const r=Math.abs(v-t.a)<=Math.max(.001,t.a*.005);PROG.add('Задачи на дозы',r);window.atlasMiss?.(r,{src:'Задачи на дозы',q:t.q,a:t.a,u:t.u,why:t.s,num:1});score.textContent=PROG.line('Задачи на дозы');go.hidden=true;i.readOnly=true;i.blur();
    const c=el('div',res,'tr-card');el('p',c,null,r?'✓ Верно':`✗ Правильный ответ: ${num(t.a)} ${t.u}`);el('p',c,null,'Решение: '+t.s);btn(res,'Следующая задача ›',next);c.scrollIntoView({block:'nearest'})};
   const go=btn(box,'Проверить',check);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
   el('p',box,'tr-note','Числа учебные, для тренировки расчётов. Не используйте их как назначения.')};next()});
@@ -161,6 +170,8 @@ let CAT=null;
 const catalog=async()=>CAT||(CAT=window.ASSETS?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(window.ASSETS['catalog.json']),c=>c.charCodeAt(0)))):await(await fetch('catalog.json')).json());
 const terms=async layers=>{const seen=new Set(),out=[];for(const v of Object.values((await catalog()).s)){if(!v.la||!v.ru||seen.has(v.la)||seen.has(v.ru)||layers&&!layers.includes(v.l))continue;seen.add(v.la);seen.add(v.ru);out.push([v.ru,v.la])}return out};
 const SETS=[['Кости',['skeleton']],['Мышцы',['muscles_superficial','muscles_deep']],['Артерии',['arteries']],['Вены',['veins']],['Органы',['organs','endocrine']],['Нервы',['nerves']]];
+(window.QB||(window.QB={})).latin=async n=>{const list=await terms(['skeleton','muscles_superficial','muscles_deep','arteries','veins','organs','nerves']);return mix(list).slice(0,n).map(([ru,la])=>({q:'Латинское название: '+ru,a:la,w:mix(list.filter(t=>t[1]!==la)).slice(0,3).map(t=>t[1])}))};
+(window.QB).dose=()=>{const t=pick(DOSE)();return{q:t.q,a:t.a,u:t.u,why:t.s,num:1}};
 api.page('Тренажёры','latin','🃏 Латинские карточки','Трудные термины повторяются чаще',box=>{
  let set=store.get('trSet',0),rev=store.get('trRev',false),list=[],last='';const lv=store.get('trCards',{});
  const bar=el('div',box),dir=btn(box,'',()=>{rev=!rev;store.set('trRev',rev);next()}),area=el('div',box);
@@ -173,7 +184,7 @@ api.page('Тренажёры','latin','🃏 Латинские карточки'
   const [ru,la]=pick(pool);last=la;const c=el('div',area,'tr-card');el('div',c,'tr-big',rev?la:ru);const ans=el('div',c,'tr-big');
   const show=btn(area,'Показать ответ',()=>{ans.textContent=rev?ru:la;ans.style.color='var(--accent)';show.remove();
    if(window.speechSynthesis)btn(area,'🔊 Произнести по-латыни',()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(la);u.lang='it-IT';u.rate=.85;speechSynthesis.speak(u)});
-   const mark=ok=>{Object.assign(lv,store.get('trCards',{}));lv[la]=ok?Math.min(3,(lv[la]??0)+1):0;store.set('trCards',lv);PROG.add('Латинские карточки',ok);next()};
+   const mark=ok=>{Object.assign(lv,store.get('trCards',{}));lv[la]=ok?Math.min(3,(lv[la]??0)+1):0;store.set('trCards',lv);PROG.add('Латинские карточки',ok);window.atlasMiss?.(ok,{src:'Латинские карточки',q:'Латинское название: '+ru,a:la,w:mix(list.filter(t=>t[1]!==la)).slice(0,3).map(t=>t[1])});next()};
    btn(area,'✓ Знал',()=>mark(true)).classList.add('ok');btn(area,'✗ Не знал',()=>mark(false)).classList.add('bad')});
   const seen=list.filter(t=>lv[t[1]]!=null).length,done=list.filter(t=>lv[t[1]]>=2).length,stat=el('div',area,'tr-card');
   el('p',stat,null,PROG.line('Латинские карточки'));el('p',stat,null,`«${SETS[set][0]}»: пройдено ${seen} из ${list.length}, выучено ${done}, трудных ${hard.length}.`);
