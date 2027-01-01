@@ -830,6 +830,7 @@ speed.onclick=()=>{rate=rate===1?2:rate===2?.5:1;labels()};range.oninput=()=>{pl
 const open=()=>{root.hidden=false;playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;labels();select(cur);last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
 close.onclick=()=>{zoom(false);root.hidden=true};
 window.physCtl={prev:()=>jump(-1),next:()=>jump(1),toggle:()=>{playing=!playing;labels()},playing:()=>playing,seek:v=>{playing=false;t=v;paint();labels()}};
+window.physPath={list:()=>S.filter(x=>x.c==='path'&&x.info),svg:(x,t)=>volume(x.draw(t))};
 window.openPhys=id=>{const x=S.find(v=>v.id===id);if(x){open();select(x)}};window.physTitle=id=>S.find(v=>v.id===id)?.title;
 const bar=$('.view-controls'),btn=el('button',null,'phys-open','❤ Физиология');bar.prepend(btn);btn.onclick=e=>{e.stopPropagation();open()};
 

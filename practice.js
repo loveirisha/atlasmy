@@ -14,7 +14,7 @@ let asked=false;
 const PROG=window.PROG={
  get:name=>prog().t[name]||{n:0,ok:0},
  line:name=>{const x=PROG.get(name);return `Всего ответов: ${x.n}, верно: ${x.ok}`+(x.n?` (${Math.round(x.ok/x.n*100)}%)`:'')},
- add(name,ok){const p=prog(),t=p.t[name]||(p.t[name]={n:0,ok:0}),d=p.d[day()]||(p.d[day()]=[0,0]);t.n++;t.ok+=ok?1:0;t.ts=Date.now();d[0]++;d[1]+=ok?1:0;store.set(PKEY,p);
+ add(name,ok){const p=prog(),t=p.t[name]||(p.t[name]={n:0,ok:0}),d=p.d[day()]||(p.d[day()]=[0,0]);t.n++;t.ok+=ok?1:0;t.ts=Date.now();d[0]++;d[1]+=ok?1:0;store.set(PKEY,p);window.atlasOnAnswer?.(d[0]);
   if(!asked){asked=true;navigator.storage?.persist?.().catch(()=>{})}}
 };
 const OURS=/^(atlas|bio|st|tr|phys)/;
@@ -54,7 +54,7 @@ const body=el('div',wrap);
 const PAGES={},ORDER=[],LAZY=[];let cur='home',cleanups=[];
 /* группы с пометкой «3D:» попадают в раздел «3D», остальные — в «Практику» */
 const is3d=g=>g.startsWith('3D:');
-const home=three=>{title.textContent=three?'3D':'Практика';const groups=new Map;
+const home=three=>{title.textContent=three?'3D':'Практика';three||window.atlasHomeTop?.(body);const groups=new Map;
  for(const [group,name,desc,fn] of [...ORDER,...LAZY.flatMap(f=>f())])if(is3d(group)===three){const g=group.replace('3D:','');groups.has(g)||groups.set(g,[]);groups.get(g).push([name,desc,fn])}
  for(const [g,list] of groups){el('h3',body,null,g);for(const [name,desc,fn] of list){const b=btn(body,name,fn);el('small',b,null,desc)}}};
 const clean=()=>{cleanups.forEach(f=>f());cleanups=[]};
@@ -82,7 +82,7 @@ api.page('Прогресс','progress','📊 Мой прогресс','Общи�
  const p=prog(),list=Object.entries(p.t).sort((a,b)=>b[1].ts-a[1].ts),n=list.reduce((s,[,x])=>s+x.n,0),ok=list.reduce((s,[,x])=>s+x.ok,0);
  const bar=(parent,name,v,max,text)=>{const r=el('div',parent);r.style.margin='10px 0';el('p',r,null,`${name}: ${text}`).style.margin='0 0 4px';const g=el('progress',r);g.max=max||1;g.value=v;g.style.cssText='width:100%;accent-color:var(--accent)'};
  if(!works())el('div',box,'tr-card','⚠ Этот браузер не даёт сохранять данные: прогресс пропадёт после выхода. Откройте сайт в Chrome по обычной ссылке.');
- const c=el('div',box,'tr-card');el('div',c,'tr-big',n?`Верно ${ok} из ${n} (${Math.round(ok/n*100)}%)`:'Пока нет ответов');
+ window.atlasHomeTop?.(box);const c=el('div',box,'tr-card');el('div',c,'tr-big',n?`Верно ${ok} из ${n} (${Math.round(ok/n*100)}%)`:'Пока нет ответов');
  const today=p.d[day()]||[0,0];let streak=0;for(let d=new Date;;d.setDate(d.getDate()-1)){if(p.d[day(d)])streak++;else if(day(d)!==day())break}
  el('p',c,null,`Сегодня: ${today[1]} из ${today[0]}. Дней подряд: ${streak}.`);
  if(list.length){el('h3',box,null,'По тестам');for(const [name,x] of list)bar(box,name,x.ok,x.n,`${x.ok} из ${x.n} (${Math.round(x.ok/x.n*100)}%)`)}
