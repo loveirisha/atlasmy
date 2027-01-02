@@ -2,7 +2,7 @@
 ;(()=>{
 const api=window.PR,{el,btn,store,mix,rnd,pick}=api,PROG=window.PROG;
 el('style',document.head).textContent=`
-#tr .bp-dial{display:block;height:clamp(190px,34vh,300px);height:clamp(190px,34dvh,300px);margin:0 auto;max-width:100%}
+#tr .bp-dial{display:block;height:clamp(170px,29vh,300px);height:clamp(170px,29dvh,300px);margin:0 auto;max-width:100%}
 #tr .bp-row{display:flex;gap:8px;align-items:stretch;margin:6px 0}#tr .bp-row>*{flex:1}
 #tr .bp-site{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:8px 12px;font-size:13px;min-height:48px}
 #tr .bp-dot{flex:0 0 22px;height:22px;border-radius:50%;background:#52665f;transition:transform .09s,background .09s}#tr .bp-dot.beat{transform:scale(1.5);background:#e4584f}
@@ -35,13 +35,14 @@ const PREP=[
 ['Куда ставят фонендоскоп?',['на плечевую артерию в локтевой ямке, не под манжету','под манжету, чтобы не держать','на лучевую артерию у запястья'],'Сильно давить головкой фонендоскопа не нужно.']];
 
 /* ---------- звук ---------- */
-let ctx=null,noise=null,out=null;
-const unlock=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createDynamicsCompressor();out.connect(ctx.destination);
+let ctx=null,noise=null,out=null,K=1; /* K: сдвиг вверх для динамика телефона */
+const speaker=on=>{K=on?2.6:1};
+const unlock=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);out=ctx.createGain();out.gain.value=2.2;out.connect(comp);
   noise=ctx.createBuffer(1,ctx.sampleRate*.4,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  if(ctx.state==='suspended')ctx.resume()}catch{ctx=null}};
 const env=(gain,attack,len,at)=>{const g=ctx.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),at+attack);g.gain.exponentialRampToValueAtTime(.0001,at+len);g.connect(out);return g};
-const hiss=(freq,q,gain,attack,len,type='bandpass',delay=0)=>{if(!ctx)return;const at=ctx.currentTime+delay,s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q;s.connect(f);f.connect(env(gain,attack,len,at));s.start(at);s.stop(at+len+.02)};
-const tone=(f0,f1,gain,attack,len)=>{if(!ctx)return;const at=ctx.currentTime,o=ctx.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+len);o.connect(env(gain,attack,len,at));o.start(at);o.stop(at+len+.02)};
+const hiss=(freq,q,gain,attack,len,type='bandpass',delay=0)=>{if(!ctx)return;const at=ctx.currentTime+delay,s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=noise;f.type=type;f.frequency.value=freq*K;f.Q.value=q;s.connect(f);f.connect(env(gain,attack,len,at));s.start(at);s.stop(at+len+.02)};
+const tone=(f0,f1,gain,attack,len)=>{if(!ctx)return;const at=ctx.currentTime,o=ctx.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f0*K,at);o.frequency.exponentialRampToValueAtTime(f1*K,at+len);o.connect(env(gain,attack,len,at));o.start(at);o.stop(at+len+.02)};
 const SOUND={
  1:v=>{tone(170,80,.55*v,.004,.07);hiss(520,2.2,.9*v,.002,.035)},
  2:v=>{tone(150,75,.4*v,.005,.08);hiss(480,2,.5*v,.002,.035);hiss(340,1.4,.4*v,.05,.22,'bandpass',.03)},
@@ -61,19 +62,35 @@ const dial=()=>{let h='<circle cx="120" cy="120" r="117" fill="#aeb9b6"/><circle
 
 api.page('Тренажёры','bp','🩺 Тонометр: измерение давления','Манометр, груша, вентиль и тоны Короткова',box=>{
  const top=()=>box.closest('#tr').scrollTop=0;let raf=0,timer=0,onHide=null;
- const stop=()=>{cancelAnimationFrame(raf);clearInterval(timer);raf=0};
+ const stop=()=>{cancelAnimationFrame(raf);clearInterval(timer);raf=0;demo.forEach(clearTimeout)};
  api.onLeave(()=>{stop();ctx?.suspend?.()});
- let exam=store.get('atlasBpMode',0)===1,rare=store.get('atlasBpRare',true);
+ let exam=store.get('atlasBpMode',0)===1,rare=store.get('atlasBpRare',true),spk=store.get('atlasBpSpk',false),demo=[];
+ const hush=()=>{demo.forEach(clearTimeout);demo=[]};
+ /* серия ударов: фазы по порядку, 0 — пауза */
+ const play=(list,show)=>{hush();unlock();speaker(spk);list.forEach((ph,i)=>demo.push(setTimeout(()=>{if(ph)SOUND[ph](1);show?.(ph)},i*750)))};
  const newCase=()=>{const kind=pick(rare?['norm','norm','high','high','low','gap','af','zero']:['norm','norm','high','low']);return{kind,...CASES[kind](),hr:58+rnd(34),who:pick(PEOPLE)}};
 
- const start=()=>{stop();box.textContent='';top();
+ const history=()=>{const log=store.get('atlasBpLog',[]);if(!log.length)return;
+  const avg=i=>log.reduce((a,x)=>a+x[i],0)/log.length,abs=i=>log.reduce((a,x)=>a+Math.abs(x[i]),0)/log.length,f=v=>v.toFixed(1).replace('.',',');
+  const card=el('div',box,'tr-card');el('b',card,null,`Ваша точность (последние ${log.length})`);
+  for(const [i,name] of [[0,'Верхнее'],[1,'Нижнее']]){const m=avg(i);el('p',card,null,`${name}: средняя ошибка ${f(abs(i))} мм. `+(log.length<3?'':m>2?'Чаще завышаете.':m<-2?'Чаще занижаете.':'Смещения в одну сторону нет.')).style.margin='6px 0 0'}};
+
+ const start=()=>{stop();box.textContent='';top();speaker(spk);
   el('p',box,null,'Измерьте давление так же, как на практике: сначала по пульсу, потом по тонам Короткова.');
-  el('p',box,'tr-note','Наденьте наушники и прибавьте громкость: тоны тихие и низкие. На iPhone выключите беззвучный режим.');
   const modes=el('div',box);['Обучение','Экзамен'].forEach((t,i)=>btn(modes,t,()=>{exam=!!i;store.set('atlasBpMode',i);start()},'tr-chip'+(exam===!!i?' on':'')));
   el('p',box,'tr-note',exam?'Без подсказок: только манометр и звук.':'Подсказывает фазу тонов и скорость спуска, показывает их на экране.');
   const r=btn(box,(rare?'☑':'☐')+' Редкие случаи: аритмия, провал, тоны до нуля',()=>{rare=!rare;store.set('atlasBpRare',rare);start()},'tr-chip');r.setAttribute('aria-pressed',rare);
-  btn(box,'▶ Пригласить пациента',()=>{unlock();prep(newCase())});
-  btn(box,'🔊 Проверить звук',()=>{unlock();[0,700,1400].forEach(t=>setTimeout(()=>SOUND[3](1),t))});
+  btn(box,'▶ Пригласить пациента',()=>{hush();unlock();prep(newCase())});
+  el('h3',box,null,'Звук');
+  const where=el('div',box);[['🎧 Наушники',false],['📱 Динамик телефона',true]].forEach(([t,v])=>btn(where,t,()=>{spk=v;store.set('atlasBpSpk',v);start();play([3,3,3])},'tr-chip'+(spk===v?' on':'')));
+  el('p',box,'tr-note',spk?'Тоны сделаны выше, чтобы их было слышно без наушников. В фонендоскопе они ниже.':'Тоны низкие, как в фонендоскопе. На iPhone выключите беззвучный режим.');
+  el('p',box,null,'Послушайте каждую фазу до измерения:');
+  const ears=el('div',box),now=el('p',box,'tr-note');now.setAttribute('aria-live','polite');
+  const show=ph=>now.textContent=ph?'Фаза '+NAMES[ph]:'Тишина (провал)';
+  [1,2,3,4].forEach(k=>btn(ears,'▶ Фаза '+['I','II','III','IV'][k-1],()=>play([k,k,k,k],show),'tr-chip'));
+  btn(ears,'▶ Весь спуск',()=>play([1,1,1,2,2,2,3,3,3,4,4],show),'tr-chip');
+  btn(ears,'▶ С провалом',()=>play([1,1,1,0,0,0,3,3,3,4,4],show),'tr-chip');
+  history();
   el('p',box,'tr-note',PROG.line('Тонометр'))};
 
  const prep=c=>{box.textContent='';top();let i=0,err=0;
@@ -84,7 +101,7 @@ api.page('Тренажёры','bp','🩺 Тонометр: измерение д
    if(!exam)btn(box,'Пропустить подготовку',()=>measure(c,err),'tr-chip')};
   step()};
 
- const measure=(c,prepErr)=>{stop();box.textContent='';top();
+ const measure=(c,prepErr)=>{stop();box.textContent='';top();speaker(spk);
   let p=0,target=0,stage=1,est=null,beatIn=.6,kick=0,peak=0,last=performance.now(),sbp=c.s,heard=[],repump=false,pumped=-9,clock=0;
   el('p',box,'tr-note',c.who).style.margin='0';
   const task=el('p',box);task.style.cssText='margin:4px 0;font-weight:600;min-height:3em';
@@ -96,7 +113,7 @@ api.page('Тренажёры','bp','🩺 Тонометр: измерение д
   const act=el('div',box);
   const label=()=>vt.textContent=+knob.value===0?'Вентиль закрыт':+knob.value<=4?'Вентиль приоткрыт':'Вентиль открыт сильно';
   knob.oninput=()=>{unlock();label()};label();
-  const squeeze=()=>{unlock();pumped=clock;
+  const squeeze=()=>{unlock();pumped=clock;navigator.vibrate?.(12);
    /* подкачка после того, как тоны уже пошли на спуске */
    if(heard.length&&target<c.s-4&&target>c.d)repump=true;target=Math.min(300,target+15*(1-target/520));if(target>c.s+4)heard=[];peak=Math.max(peak,target);hiss(1400,.6,.12,.03,.18,'highpass');
    bulb.classList.add('down');setTimeout(()=>bulb.classList.remove('down'),120)};
@@ -134,7 +151,7 @@ api.page('Тренажёры','bp','🩺 Тонометр: измерение д
    if(!exam&&stage===2&&p>20&&+knob.value>0){const r=rate;vt.textContent=r>4?'Спуск: слишком быстро!':r<1.5?'Спуск: слишком медленно':'Спуск: хорошая скорость'}else label();
    raf=requestAnimationFrame(loop)};
 
-  const result=(s,d)=>{stop();const tol=c.af?10:4,ds=s-c.s,dd=d-c.d,ok=Math.abs(ds)<=tol&&Math.abs(dd)<=tol;PROG.add('Тонометр',ok);
+  const result=(s,d)=>{stop();const tol=c.af?10:4,ds=s-c.s,dd=d-c.d,ok=Math.abs(ds)<=tol&&Math.abs(dd)<=tol;PROG.add('Тонометр',ok);store.set('atlasBpLog',[...store.get('atlasBpLog',[]),[ds,dd]].slice(-30));
    box.textContent='';top();
    const card=el('div',box,'tr-card');el('div',card,'tr-big',ok?'✅ Измерено верно':'❌ Есть ошибка');
    const diff=x=>x===0?'точно':`ошибка ${x>0?'+':'−'}${Math.abs(x)}`;
